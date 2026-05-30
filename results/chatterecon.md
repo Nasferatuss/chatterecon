@@ -36,9 +36,15 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > `net_payoff = realized − λ·tokens`. The tested M1 negotiation loop is **reused verbatim**: a
 > persistent `ProtocolAgent` hands each round a bound responder. Metrics: per-round welfare/tokens
 > + `length_trend()` (H1) and arm-vs-arm welfare/cost (H2). **Gate green: 37 tests** (M0 23 + M1 5 +
-> M2 9), all offline. Live driver `run_m2.py --arm {B0,B1,B2} --rounds N` (paced for the free-tier
-> 429). Next: **k-run variance** for H1/H2 — needs a paid balance or a **local model on the RTX 4070**
-> (free tier rate-limits sweeps); then M3 baselines (A, PRICE) → full frontier.
+> M2 9), all offline. Live driver `run_m2.py --arm {B0,B1,B2} --rounds N`.
+
+> [!success] Local backend wired — 2026-05-30. `llm.py` refactored to a shared OpenAI-compatible
+> core with two backends behind the same `LLMClient` seam: **`GLMClient`** (cloud, on the Mac) and
+> **`OllamaClient`** (local model on the owner's RTX 4070 / MSI / WSL2 — no key, no rate limit, no
+> cost). Pick with `run_m2.py --backend {glm,local}`; factory `client_from_env`. Default local model
+> `qwen2.5:7b-instruct` (fits 8 GB VRAM). Beginner setup guide: `chatterecon/LOCAL_SETUP.md`.
+> **41 tests** (+4 backend). This unblocks **k-run variance + λ-grid sweeps** (H1/H2) that the free
+> GLM tier 429'd. Next: run the B0/B1/B2 sweep locally, then M3 baselines (A, PRICE) → full frontier.
 
 ## Research questions
 

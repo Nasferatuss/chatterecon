@@ -1,13 +1,15 @@
-"""LLM backend for the agents (M1+). Provider-agnostic: any OpenAI-compatible chat endpoint.
+"""LLM backends for the agents (M1+). Provider-agnostic: any OpenAI-compatible chat endpoint.
 
-Default target is **Zhipu GLM** (cheap), configured entirely via environment so no key ever lives
-in code or git:
+Two concrete backends, same wire format and same ``LLMClient`` interface:
 
-    GLM_API_KEY     (required for live calls)
-    GLM_BASE_URL    (default https://open.bigmodel.cn/api/paas/v4 ; intl: https://api.z.ai/api/paas/v4)
-    GLM_AGENT_MODEL (default glm-4-flash — cheap/fast for the trading agents)
+- **GLM (Zhipu)** — cheap *cloud* model for interactive/debug runs (owner runs these on the Mac).
+      GLM_API_KEY     (required)   GLM_BASE_URL (default z.ai)   GLM_AGENT_MODEL (glm-4.5-flash)
+- **Ollama (local)** — a model running on the owner's RTX 4070 (MSI, in WSL2). No API key, no
+  rate limit, no per-token cost — the right tool for bulk k-run variance / λ-grid sweeps (M2/M3).
+      LOCAL_BASE_URL (default http://localhost:11434/v1)   LOCAL_MODEL (qwen2.5:7b-instruct)
 
-Tests and offline dev use ``MockLLM`` (deterministic, no network).
+Both speak the OpenAI ``/chat/completions`` shape, so the negotiation code never knows which one it
+is talking to. Tests and offline dev use ``MockLLM`` (deterministic, no network).
 """
 from __future__ import annotations
 
@@ -49,13 +51,54 @@ class MockLLM:
                          tokens_out=max(1, len(r)) // 4)
 
 
+def _chat_complete(*, base_url: str, model: str, api_key: str, system: str, user: str,
+                   temperature: float, timeout: float, max_retries: int,
+                   backoff_base: float) -> LLMResult:
+    """One OpenAI-compatible /chat/completions call, with retry/backoff on transient 429/timeout.
+
+    Shared by every cloud/local backend so they behave identically. Non-429 HTTP errors are fatal
+    (e.g. 400 bad model, 401 bad key) — retrying them just wastes calls."""
+    body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": temperature,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    last_err: Exception | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+                data = json.loads(resp.read().decode("utf-8"))
+            usage = data.get("usage", {}) or {}
+            return LLMResult(
+                text=data["choices"][0]["message"]["content"],
+                tokens_in=int(usage.get("prompt_tokens", 0)),
+                tokens_out=int(usage.get("completion_tokens", 0)),
+            )
+        except (TimeoutError, urllib.error.URLError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code != 429:
+                raise
+            last_err = e
+            if attempt < max_retries:
+                time.sleep(backoff_base * (2 ** attempt))
+    raise RuntimeError(f"chat call failed after {max_retries + 1} attempts: {last_err}")
+
+
 @dataclass
 class GLMClient:
-    """OpenAI-compatible chat client (works with Zhipu GLM and any compatible endpoint)."""
+    """OpenAI-compatible cloud client (Zhipu GLM and any compatible endpoint)."""
 
     model: str
     api_key: str
-    base_url: str = "https://open.bigmodel.cn/api/paas/v4"
+    base_url: str = "https://api.z.ai/api/paas/v4"
     temperature: float = 0.7
     timeout: float = 60.0
     max_retries: int = 3        # retry transient 429 / timeouts with backoff
@@ -67,43 +110,55 @@ class GLMClient:
         if not key:
             raise RuntimeError("GLM_API_KEY is not set — export it (do not commit it)")
         return cls(
-            model=model or os.environ.get("GLM_AGENT_MODEL", "glm-4-flash"),
+            model=model or os.environ.get("GLM_AGENT_MODEL", "glm-4.5-flash"),
             api_key=key,
-            base_url=os.environ.get("GLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
+            base_url=os.environ.get("GLM_BASE_URL", "https://api.z.ai/api/paas/v4"),
         )
 
     def complete(self, system: str, user: str) -> LLMResult:
-        body = json.dumps({
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            "temperature": self.temperature,
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=body,
-            headers={"Authorization": f"Bearer {self.api_key}",
-                     "Content-Type": "application/json"},
-            method="POST",
+        return _chat_complete(
+            base_url=self.base_url, model=self.model, api_key=self.api_key,
+            system=system, user=user, temperature=self.temperature, timeout=self.timeout,
+            max_retries=self.max_retries, backoff_base=self.backoff_base,
         )
-        last_err: Exception | None = None
-        for attempt in range(self.max_retries + 1):
-            try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
-                    data = json.loads(resp.read().decode("utf-8"))
-                usage = data.get("usage", {}) or {}
-                return LLMResult(
-                    text=data["choices"][0]["message"]["content"],
-                    tokens_in=int(usage.get("prompt_tokens", 0)),
-                    tokens_out=int(usage.get("completion_tokens", 0)),
-                )
-            except (TimeoutError, urllib.error.URLError) as e:
-                # 429 (rate limit) is retryable; other HTTP errors are not
-                if isinstance(e, urllib.error.HTTPError) and e.code != 429:
-                    raise
-                last_err = e
-                if attempt < self.max_retries:
-                    time.sleep(self.backoff_base * (2 ** attempt))
-        raise RuntimeError(f"GLM call failed after {self.max_retries + 1} attempts: {last_err}")
+
+
+@dataclass
+class OllamaClient:
+    """Local model via Ollama's OpenAI-compatible endpoint (no key, no rate limit, no $).
+
+    Default target is a 7-8B instruct model on the RTX 4070 (fits 8 GB VRAM at Q4). Longer timeout
+    than the cloud default because a cold model load + CPU spillover can be slow on first call."""
+
+    model: str = "qwen2.5:7b-instruct"
+    base_url: str = "http://localhost:11434/v1"
+    api_key: str = "ollama"     # ignored by Ollama, but the OpenAI shape wants a bearer token
+    temperature: float = 0.7
+    timeout: float = 300.0      # generous: first call loads the model into VRAM
+    max_retries: int = 2
+    backoff_base: float = 2.0
+
+    @classmethod
+    def from_env(cls, model: str | None = None) -> "OllamaClient":
+        return cls(
+            model=model or os.environ.get("LOCAL_MODEL", "qwen2.5:7b-instruct"),
+            base_url=os.environ.get("LOCAL_BASE_URL", "http://localhost:11434/v1"),
+            api_key=os.environ.get("LOCAL_API_KEY", "ollama"),
+        )
+
+    def complete(self, system: str, user: str) -> LLMResult:
+        return _chat_complete(
+            base_url=self.base_url, model=self.model, api_key=self.api_key,
+            system=system, user=user, temperature=self.temperature, timeout=self.timeout,
+            max_retries=self.max_retries, backoff_base=self.backoff_base,
+        )
+
+
+def client_from_env(backend: str) -> LLMClient:
+    """Build the requested backend from environment. ``backend`` is "glm" (cloud) or "local" (Ollama)."""
+    b = backend.lower()
+    if b == "glm":
+        return GLMClient.from_env()
+    if b in ("local", "ollama"):
+        return OllamaClient.from_env()
+    raise ValueError(f"unknown backend {backend!r} (expected 'glm' or 'local')")

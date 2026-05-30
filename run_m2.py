@@ -2,13 +2,17 @@
 λ token penalty and (for B2) a shared protocol blackboard. Prints per-round results and the
 aggregate (welfare, cost) frontier point + the H1 message-length trend.
 
-    export GLM_API_KEY=...                       # never commit
-    uv run python run_m2.py --arm B2 --rounds 5  # default arm B2, 3 rounds
+    # cloud (GLM, on the Mac):
+    export GLM_API_KEY=...                                   # never commit
+    uv run python run_m2.py --arm B2 --rounds 5
 
-Free-tier note: GLM's free tier rate-limits rapid serial calls (429). ``--sleep`` paces BETWEEN
-rounds; GLMClient already retries/backs-off within a round. For real k-run variance sweeps use a
-paid balance or a local model on the GPU (see the wiki). Compare arms by running B0/B1/B2 in turn
-and reading mean ratio vs mean tokens (H2).
+    # local (Ollama on the RTX 4070, no key / no rate limit — best for bulk sweeps):
+    uv run python run_m2.py --backend local --arm B2 --rounds 20 --sleep 0
+
+Backends are interchangeable (both OpenAI-compatible). Cloud GLM's free tier rate-limits rapid
+serial calls (429), so ``--sleep`` paces between rounds there; the local backend has no limit, so
+pass ``--sleep 0``. Compare arms by running B0/B1/B2 in turn and reading mean ratio vs mean tokens
+(H2). See LOCAL_SETUP.md to stand up the local backend.
 """
 from __future__ import annotations
 
@@ -18,7 +22,7 @@ import sys
 import time
 
 from chatterecon.arms import ARMS
-from chatterecon.llm import GLMClient
+from chatterecon.llm import client_from_env
 from chatterecon.protocol_agent import ProtocolAgent
 from chatterecon.repeated import run_repeated
 from chatterecon.scenarios import generate_games
@@ -27,26 +31,31 @@ from run_m1 import _load_dotenv  # reuse the M1 .env loader
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="ChatterEcon M2 live run")
+    ap.add_argument("--backend", default="glm", choices=["glm", "local"],
+                    help="glm = cloud (needs GLM_API_KEY); local = Ollama on the GPU (no key)")
     ap.add_argument("--arm", default="B2", choices=["B0", "B1", "B2"],
                     help="experimental arm (default B2: penalty + shared memory)")
     ap.add_argument("--rounds", type=int, default=3, help="number of repeated rounds")
     ap.add_argument("--seed", type=int, default=0, help="game-generator seed (reproducible)")
-    ap.add_argument("--sleep", type=float, default=2.0, help="seconds to pause between rounds")
+    ap.add_argument("--sleep", type=float, default=None,
+                    help="seconds to pause between rounds (default: 2 for glm, 0 for local)")
     args = ap.parse_args()
 
     _load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
-    if not os.environ.get("GLM_API_KEY"):
+    if args.backend == "glm" and not os.environ.get("GLM_API_KEY"):
         print("GLM_API_KEY not set. Export your GLM key first (never committed):\n"
-              "  export GLM_API_KEY=...   # optional: GLM_BASE_URL, GLM_AGENT_MODEL")
+              "  export GLM_API_KEY=...   # optional: GLM_BASE_URL, GLM_AGENT_MODEL\n"
+              "  (or use the local backend: --backend local — see LOCAL_SETUP.md)")
         return 1
 
+    sleep_s = args.sleep if args.sleep is not None else (0.0 if args.backend == "local" else 2.0)
     arm = ARMS[args.arm]
-    llm = GLMClient.from_env()
+    llm = client_from_env(args.backend)
     games = generate_games(args.rounds, seed=args.seed)
     a = ProtocolAgent("A", llm, arm)
     b = ProtocolAgent("B", llm, arm)
 
-    print(f"model={llm.model}  arm={arm.name} (λ={arm.lambda_cost}, "
+    print(f"backend={args.backend}  model={llm.model}  arm={arm.name} (λ={arm.lambda_cost}, "
           f"shared_memory={arm.shared_memory})  rounds={args.rounds}")
     print(f"  {arm.note}\n")
 
@@ -54,8 +63,8 @@ def main() -> int:
         ep = rr.episode
         print(f"  round {rr.index}: ratio={ep.ratio:.3f} tokens={ep.tokens_in + ep.tokens_out} "
               f"net={rr.net_payoff:.2f} agreed={ep.agreed} say-len={rr.avg_say_chars:.0f}")
-        if args.sleep > 0 and rr.index < args.rounds - 1:
-            time.sleep(args.sleep)
+        if sleep_s > 0 and rr.index < args.rounds - 1:
+            time.sleep(sleep_s)
 
     run = run_repeated(games, a, b, arm, on_round=show)
     print("\n" + run.summary())
