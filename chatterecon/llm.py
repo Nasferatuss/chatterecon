@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
@@ -56,6 +58,8 @@ class GLMClient:
     base_url: str = "https://open.bigmodel.cn/api/paas/v4"
     temperature: float = 0.7
     timeout: float = 60.0
+    max_retries: int = 3        # retry transient 429 / timeouts with backoff
+    backoff_base: float = 4.0   # seconds: 4, 8, 16, ...
 
     @classmethod
     def from_env(cls, model: str | None = None) -> "GLMClient":
@@ -84,12 +88,22 @@ class GLMClient:
                      "Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 (trusted host)
-            data = json.loads(resp.read().decode("utf-8"))
-        text = data["choices"][0]["message"]["content"]
-        usage = data.get("usage", {}) or {}
-        return LLMResult(
-            text=text,
-            tokens_in=int(usage.get("prompt_tokens", 0)),
-            tokens_out=int(usage.get("completion_tokens", 0)),
-        )
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
+                    data = json.loads(resp.read().decode("utf-8"))
+                usage = data.get("usage", {}) or {}
+                return LLMResult(
+                    text=data["choices"][0]["message"]["content"],
+                    tokens_in=int(usage.get("prompt_tokens", 0)),
+                    tokens_out=int(usage.get("completion_tokens", 0)),
+                )
+            except (TimeoutError, urllib.error.URLError) as e:
+                # 429 (rate limit) is retryable; other HTTP errors are not
+                if isinstance(e, urllib.error.HTTPError) and e.code != 429:
+                    raise
+                last_err = e
+                if attempt < self.max_retries:
+                    time.sleep(self.backoff_base * (2 ** attempt))
+        raise RuntimeError(f"GLM call failed after {self.max_retries + 1} attempts: {last_err}")
