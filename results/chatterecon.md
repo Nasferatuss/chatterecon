@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-05-30
-status: M0 built (non-LLM harness, gate green) — pre-first-LLM-run
+status: M0 + M1 built (LLM agents negotiate; gate green) — pre-first-live-GLM-run
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -19,9 +19,15 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > ("biggest pie", exact) · strict typed settlement parser · realized/optimal metric · scripted agents
 > · arms as config. **M0 gate green: 23 tests pass** (oracle/welfare on 3 hand-checked cases +
 > deterministic settlement parse/reject). Smoke run: oracle-agent ratio 1.000, no-trade 0.643.
-> Oracle objective fixed to **utilitarian sum** (resolves the §5-vs-§6 ambiguity). Next: **M1**
-> (first LLM agent behind the `ScriptedAgent` seam; the token-cost axis turns on). Intended run box:
-> the owner's MSI laptop (API path → GPU idle).
+> Oracle objective fixed to **utilitarian sum** (resolves the §5-vs-§6 ambiguity).
+
+> [!success] M1 built — 2026-05-30. Two **GLM-backed** LLM traders negotiate over a metered
+> free-form channel and settle **by agreement** (owner's stop-rule choice); token cost axis is now
+> live. Arm B0 (no λ, no shared memory). Provider-agnostic OpenAI-compatible client, key via env
+> (`GLM_API_KEY`) — agents on cheap GLM (`glm-4-flash`), top model reserved for offline analysis.
+> **Gate green: 28 tests** (M0 23 + M1 5), M1 runs fully offline on a mock LLM; live run via
+> `run_m1.py`. Next: **M2** — repeated rounds + shared protocol memory + λ penalty (arm B2★), where
+> emergent shorthand should appear. Run box: owner's MSI (API path → GPU idle).
 
 ## Research questions
 
@@ -69,7 +75,8 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
 
 - **M0** ✅ *(done 2026-05-30)* — non-LLM harness (env + oracle-optimum + settlement + welfare);
   validated on 3 manual cases. *Gate passed before spending tokens.* Repo: `chatterecon/`.
-- **M1** — single round, LLM, free-form (B0) sanity: do LLM agents reach decent welfare?
+- **M1** ✅ *(built 2026-05-30)* — LLM, free-form (B0): do agents reach decent welfare? GLM backend,
+  agreement-based stop, token metering live. Offline-tested; needs a GLM key for a live run.
 - **M2** — repeated rounds + shared memory + λ (B2). Core. λ sweep. Tests H1/H2.
 - **M3** — baselines A and PRICE → full Pareto frontier.
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
