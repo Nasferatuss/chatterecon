@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-05-30
-status: M0 + M1 built (LLM agents negotiate; gate green) — pre-first-live-GLM-run
+status: M0 + M1 + M2 built (repeated rounds, shared memory, λ penalty; gate green, 37 tests)
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -26,8 +26,19 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > live. Arm B0 (no λ, no shared memory). Provider-agnostic OpenAI-compatible client, key via env
 > (`GLM_API_KEY`) — agents on cheap GLM (`glm-4-flash`), top model reserved for offline analysis.
 > **Gate green: 28 tests** (M0 23 + M1 5), M1 runs fully offline on a mock LLM; live run via
-> `run_m1.py`. Next: **M2** — repeated rounds + shared protocol memory + λ penalty (arm B2★), where
-> emergent shorthand should appear. Run box: owner's MSI (API path → GPU idle).
+> `run_m1.py`. First live run (`glm-4.5-flash` via z.ai) hit the **optimum** (ratio 1.000).
+
+> [!success] M2 built — 2026-05-30. **Repeated rounds + shared protocol memory + λ token penalty**
+> (arms B0/B1/B2★) — the regime where emergent shorthand should appear. The *same pair* of agents
+> plays a sequence of varied complementary games (`scenarios.py`); a `SharedProtocol` blackboard
+> (`protocol.py`) persists across rounds for B2 and is injected into prompts (so a bloated protocol
+> shows up as higher `tokens_in`); λ is communicated in-prompt **and** recorded as
+> `net_payoff = realized − λ·tokens`. The tested M1 negotiation loop is **reused verbatim**: a
+> persistent `ProtocolAgent` hands each round a bound responder. Metrics: per-round welfare/tokens
+> + `length_trend()` (H1) and arm-vs-arm welfare/cost (H2). **Gate green: 37 tests** (M0 23 + M1 5 +
+> M2 9), all offline. Live driver `run_m2.py --arm {B0,B1,B2} --rounds N` (paced for the free-tier
+> 429). Next: **k-run variance** for H1/H2 — needs a paid balance or a **local model on the RTX 4070**
+> (free tier rate-limits sweeps); then M3 baselines (A, PRICE) → full frontier.
 
 ## Research questions
 
@@ -77,7 +88,9 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   validated on 3 manual cases. *Gate passed before spending tokens.* Repo: `chatterecon/`.
 - **M1** ✅ *(built 2026-05-30)* — LLM, free-form (B0): do agents reach decent welfare? GLM backend,
   agreement-based stop, token metering live. Offline-tested; needs a GLM key for a live run.
-- **M2** — repeated rounds + shared memory + λ (B2). Core. λ sweep. Tests H1/H2.
+- **M2** ✅ *(built 2026-05-30)* — repeated rounds + shared memory + λ (B0/B1/B2). Core harness done
+  (`repeated.py`, `protocol.py`, `protocol_agent.py`, `scenarios.py`); offline-tested. λ sweep + k-run
+  variance for H1/H2 still pending a non-rate-limited backend (paid GLM or local model).
 - **M3** — baselines A and PRICE → full Pareto frontier.
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
 - **M5** — writeup / Habr: where it works, where it's theater.

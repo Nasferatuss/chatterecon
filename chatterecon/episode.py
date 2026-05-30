@@ -6,7 +6,7 @@ forms the second Pareto axis (see [[pareto-welfare-vs-cost]]).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .env import Allocation, TradeGame
 from .metrics import (
@@ -31,6 +31,7 @@ class EpisodeResult:
     tokens_out: int = 0
     agreed: bool = True  # M1+: did the agents reach a deal? (scripted M0 agents always "agree")
     rounds: int = 0      # M1+: number of negotiation messages exchanged
+    says: list[str] = field(default_factory=list)  # M2: each turn's free-form `say` (for H1 length trend)
 
     def summary(self) -> str:
         return (
