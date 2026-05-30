@@ -14,6 +14,9 @@ from .oracle import optimal_allocation, optimal_welfare
 from .metrics import no_trade_welfare, realized_welfare, welfare_ratio, is_pareto_improving
 from .settlement import parse_settlement, render_settlement, SettlementError
 from .episode import EpisodeResult, run_episode
+from .llm import LLMClient, LLMResult, MockLLM, GLMClient
+from .negotiation import Turn, run_negotiation
+from .agents import OracleAgent, NoTradeAgent, LLMNegotiatingAgent
 
 __all__ = [
     "Agent", "TradeGame", "Allocation", "ItemCounts", "total_welfare", "is_feasible",
@@ -21,4 +24,7 @@ __all__ = [
     "no_trade_welfare", "realized_welfare", "welfare_ratio", "is_pareto_improving",
     "parse_settlement", "render_settlement", "SettlementError",
     "EpisodeResult", "run_episode",
+    "LLMClient", "LLMResult", "MockLLM", "GLMClient",
+    "Turn", "run_negotiation",
+    "OracleAgent", "NoTradeAgent", "LLMNegotiatingAgent",
 ]

@@ -27,13 +27,16 @@ class EpisodeResult:
     no_trade: float
     ratio: float
     pareto_improving: bool
-    tokens_in: int = 0   # M0: degenerate (no negotiation channel)
+    tokens_in: int = 0   # M0: degenerate (no negotiation channel). M1+: real negotiation tokens.
     tokens_out: int = 0
+    agreed: bool = True  # M1+: did the agents reach a deal? (scripted M0 agents always "agree")
+    rounds: int = 0      # M1+: number of negotiation messages exchanged
 
     def summary(self) -> str:
         return (
             f"welfare {self.realized:g}/{self.optimal:g} "
             f"(ratio {self.ratio:.3f}, no-trade {self.no_trade:g}) | "
+            f"agreed={self.agreed} rounds={self.rounds} | "
             f"pareto-improving={self.pareto_improving} | "
             f"tokens in/out={self.tokens_in}/{self.tokens_out}"
         )

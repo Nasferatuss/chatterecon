@@ -4,7 +4,16 @@
 > costs tokens? Research project; see `../DECISION_DOC.md` (authoritative) and the wiki pages
 > `[[chatterecon]]`, `[[bargaining-theory]]`, `[[pareto-welfare-vs-cost]]`.
 
-## Status: **M0 — non-LLM harness**
+## Status: **M0 ✅ done · M1 code ready (needs a GLM key for a live run)**
+
+- **M0** — deterministic non-LLM harness (below). Gate: 23 tests.
+- **M1** — first LLM agents (B0 sanity arm): two GLM-backed traders negotiate over a metered
+  language channel and settle **by agreement** (`negotiation.py`, `agents.LLMNegotiatingAgent`,
+  `llm.py`). No token penalty / no shared memory yet (that's M2). The token/$ cost axis is now
+  live. Gate: 5 tests, run **offline** with a mock LLM. Live run via `run_m1.py` once `GLM_API_KEY`
+  is set.
+
+### M0 — non-LLM harness
 
 M0 contains **no LLMs**. It is the deterministic skeleton whose only job is to make the scoring
 trustworthy *before* any model is wired in:
@@ -30,9 +39,17 @@ That gate **is** the test suite (`tests/test_m0.py`).
 ## Run
 
 ```bash
-uv run pytest -q          # the M0 gate
-uv run python run_m0.py   # smoke demo
+uv run --extra dev pytest -q   # M0 + M1 gate (28 tests, fully offline)
+uv run python run_m0.py        # M0 smoke demo (no LLM)
+
+# M1 live run (needs a key — never commit it):
+export GLM_API_KEY=...         # optional: GLM_BASE_URL, GLM_AGENT_MODEL (default glm-4-flash)
+uv run python run_m1.py
 ```
+
+Agent backend: **GLM (Zhipu), cheap tier** for the traders (owner decision 2026-05-30). Any
+OpenAI-compatible endpoint works via `GLM_BASE_URL`. The top-tier model is reserved for offline
+emergence *analysis* (M4), not the agents. See `.env.example`.
 
 ## Deliberate M0 choices (pluggable; DECISION_DOC leaves these open — §16)
 
@@ -40,11 +57,12 @@ uv run python run_m0.py   # smoke demo
 - Settlement = a full final allocation in JSON (not a transfer list), for unambiguous conservation.
 - λ token-penalty values in `arms.py` are **placeholders** pending calibration (M1–M2).
 
-## Not yet built (next milestones)
+## Next milestones
 
-- **M1:** real per-agent negotiation over a *metered* language channel + an LLM agent behind the
-  `ScriptedAgent` seam; the token/$ cost axis turns on.
-- **M2–M3:** λ grid, ≥k stochastic runs, the full (welfare, cost) Pareto plot across arms.
+- **M2:** repeated rounds + shared protocol memory + token penalty λ (arm B2★). λ sweep; this is
+  where emergent shorthand should appear. Tests H1 (length falls) and H2 (B2 dominates).
+- **M3:** baselines A and PRICE → the full (welfare, cost) Pareto plot across all arms,
+  ≥k=10 stochastic runs with CIs.
 
 Experiments are intended to run on the owner's local box (i7-13700HX / 64 GB / RTX 4070). For the
 in-context (Claude API) path the GPU is idle; it only matters if a local-model arm is added.
