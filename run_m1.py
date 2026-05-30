@@ -18,6 +18,21 @@ from chatterecon.llm import GLMClient
 from chatterecon.negotiation import run_negotiation
 
 
+def _load_dotenv(path: str) -> None:
+    """Minimal .env loader (no dependency): set any unset KEY=VALUE pairs into the environment."""
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key, val = key.strip(), val.strip().strip('"').strip("'")
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+
+
 def sample_game() -> TradeGame:
     return TradeGame(
         items=("wood", "ore"),
@@ -27,6 +42,7 @@ def sample_game() -> TradeGame:
 
 
 def main() -> int:
+    _load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
     if not os.environ.get("GLM_API_KEY"):
         print("GLM_API_KEY not set. Export your GLM key first (it is never committed):\n"
               "  export GLM_API_KEY=...\n"

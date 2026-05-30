@@ -10,6 +10,11 @@ dist/
 # uv / venv
 .venv/
 
+# secrets — NEVER commit. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+
 # runs & logs (experiment outputs)
 runs/
 *.log
