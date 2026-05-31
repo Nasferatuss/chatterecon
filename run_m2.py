@@ -20,6 +20,7 @@ import argparse
 import os
 import sys
 import time
+from dataclasses import replace
 
 from chatterecon.arms import ARMS
 from chatterecon.llm import client_from_env
@@ -39,6 +40,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0, help="game-generator seed (reproducible)")
     ap.add_argument("--sleep", type=float, default=None,
                     help="seconds to pause between rounds (default: 2 for glm, 0 for local)")
+    ap.add_argument("--lambda", dest="lambda_cost", type=float, default=None,
+                    help="override the arm's λ token penalty (for λ-grid calibration; "
+                         "ignored for arms where λ is N/A like PRICE/A)")
     args = ap.parse_args()
 
     _load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
@@ -50,6 +54,8 @@ def main() -> int:
 
     sleep_s = args.sleep if args.sleep is not None else (0.0 if args.backend == "local" else 2.0)
     arm = ARMS[args.arm]
+    if args.lambda_cost is not None and arm.lambda_cost is not None:
+        arm = replace(arm, lambda_cost=args.lambda_cost)
     llm = client_from_env(args.backend)
     games = generate_games(args.rounds, seed=args.seed)
     a = ProtocolAgent("A", llm, arm)

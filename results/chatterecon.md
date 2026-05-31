@@ -2,8 +2,8 @@
 type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
-updated: 2026-05-30
-status: M0 + M1 + M2 built (repeated rounds, shared memory, λ penalty; gate green, 37 tests)
+updated: 2026-05-31
+status: M0+M1+M2 built; first local M2 sweep run (H1 ✅, H2 confounded) — see [[chatterecon-m2-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -44,7 +44,16 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > cost). Pick with `run_m2.py --backend {glm,local}`; factory `client_from_env`. Default local model
 > `qwen2.5:7b-instruct` (fits 8 GB VRAM). Beginner setup guide: `chatterecon/LOCAL_SETUP.md`.
 > **41 tests** (+4 backend). This unblocks **k-run variance + λ-grid sweeps** (H1/H2) that the free
-> GLM tier 429'd. Next: run the B0/B1/B2 sweep locally, then M3 baselines (A, PRICE) → full frontier.
+> GLM tier 429'd.
+
+> [!success] First local M2 sweep — 2026-05-31. Ran B0/B1/B2 × 30 rounds (seed 0, `qwen2.5:7b`) on
+> the RTX 4070. Full results + table: **[[chatterecon-m2-results]]**. Verdicts: **H1 ✅** (say-len
+> flat 65→65 at λ=0, collapses to ~18 and trends down under λ>0 — control behaves) · **H2 ⚠️
+> confounded** — B0 is literally cheapest+best, but token cost is driven by *agreement rate* not
+> verbosity; λ=0.05 cratered B1 agreement to 13% (→ ran to message cap → expensive), while shared
+> memory rescued B2 to 57% and B2 ≻ B1 on all axes. **Emergent shorthand appeared** in the B2
+> blackboard (`1W-2O`, `3W-1O`). Caveats: single seed, weak 7B (welfare ceiling 0.63), λ too harsh.
+> Added `run_m2.py --lambda` to override λ for a calibration grid. Next: λ-grid + multi-seed CIs.
 
 ## Research questions
 
@@ -94,9 +103,9 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   validated on 3 manual cases. *Gate passed before spending tokens.* Repo: `chatterecon/`.
 - **M1** ✅ *(built 2026-05-30)* — LLM, free-form (B0): do agents reach decent welfare? GLM backend,
   agreement-based stop, token metering live. Offline-tested; needs a GLM key for a live run.
-- **M2** ✅ *(built 2026-05-30)* — repeated rounds + shared memory + λ (B0/B1/B2). Core harness done
-  (`repeated.py`, `protocol.py`, `protocol_agent.py`, `scenarios.py`); offline-tested. λ sweep + k-run
-  variance for H1/H2 still pending a non-rate-limited backend (paid GLM or local model).
+- **M2** ✅ *(built 2026-05-30; first sweep 2026-05-31)* — repeated rounds + shared memory + λ
+  (B0/B1/B2). Core harness done; first local-backend sweep done → [[chatterecon-m2-results]]
+  (H1 ✅, H2 confounded by agreement rate, shorthand visible). Still pending: λ-grid + multi-seed CIs.
 - **M3** — baselines A and PRICE → full Pareto frontier.
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
 - **M5** — writeup / Habr: where it works, where it's theater.
