@@ -101,6 +101,10 @@ best welfare in the grid, and the most genuinely-compressed emergent code. (Band
 
 ## Next
 
+> [!info] In flight (2026-05-31, overnight) — multi-seed run launched on the MSI: λ=0.02, seeds 0–4,
+> arms B0 (λ=0 control) / B1 / B2, 30 rounds each (15 runs). Full output → `/tmp/m2_*.txt`; owner will
+> paste the 15 `arm=` summary lines next session for the CI / H1 / H2 analysis below.
+
 - **Multi-seed at λ=0.02** (`--seed 0..4`) across B0/B1/B2 → variance + non-overlapping 95% CI /
   Mann–Whitney, the real statistical H1/H2 (now reading `tokens_out`, not total, as cost).
 - Possibly a stronger local model (welfare ceiling is only ~0.63 on 7B) to lift the signal above noise.
