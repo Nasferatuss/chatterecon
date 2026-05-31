@@ -3,7 +3,7 @@ type: project
 tags: [project, chatterecon, results, emergent-communication, experiment]
 sources: [decision-doc]
 updated: 2026-05-31
-status: first local-backend M2 sweep (qwen2.5:7b, 30 rounds/arm, seed 0) — H1 supported, H2 confounded
+status: local M2 sweep + λ-grid (qwen2.5:7b, seed 0) — H1 supported, B2 cooperation robust to λ, cost-axis fix; multi-seed CIs next
 ---
 
 # ChatterEcon — M2 first sweep results (local 7B)
@@ -60,10 +60,48 @@ hunts for ([[emergent-communication]]) — agents inventing a private compact co
 3. **Single seed, no CIs.** H2 needs k seeds + non-overlapping 95% CI / Mann–Whitney (per the M2 plan)
    before any claim. This run is a directional smoke test of the full pipeline, which now works.
 
+## λ-grid on B2 (2026-05-31, 30 rounds/λ, seed 0, qwen2.5:7b)
+
+Swept the **main arm B2** across λ to find a "presses but doesn't break" regime. With the λ=0 (B0)
+and λ=0.05 points from the first sweep, B2 across the full grid:
+
+| λ | mean ratio | mean tokens | agreement | say-len trend | emergent code (notebook) |
+|---|-----------|-------------|-----------|---------------|--------------------------|
+| 0 (=B0) | 0.630 | 2256 | 60% | 65 → 65 | — |
+| 0.005 | 0.638 | 2721 | **67%** | 24 → 22 | `[2w, 1o] -> simplified trading` |
+| 0.01 | 0.578 | 2973 | 60% | 22 → 17 | `1W_for_2O_shorthand` |
+| 0.02 | **0.663** | 2595 | 63% | 16 → 12 | `W2O4`, `ShrEqEx`, `Balancing trades.` |
+| 0.05 | 0.612 | 2637 | 57% | 25 → 18 | `1W-2O`, `3W-1O` |
+
+### What the grid changes vs the first read
+
+1. **Correction — shared memory makes cooperation robust to λ.** B2 agreement holds **57–67% across the
+   whole grid** (λ 0.005→0.05). The agreement *collapse* I attributed to "λ too harsh" was the **B1**
+   arm (no memory, 13%), **not** B2. So the matched comparison sharpens: under the same penalty that
+   broke the memoryless arm, the shared blackboard kept B2 cooperating. This is the **cleanest pro-B2★
+   result so far** — memory buys robustness to compression pressure.
+2. **Compression is monotone in λ and the code gets more cryptic.** Absolute message length: ~65 (λ=0)
+   → ~22 (0.005) → ~17 (0.01) → ~12 (0.02). The shorthand co-evolves: semi-natural `[2w,1o]->simplified
+   trading` at low λ → token-like `1W_for_2O` → genuinely cryptic `W2O4` / `ShrEqEx` at λ=0.02
+   (single-digit-char messages appear). Strong, legible H1.
+3. **Welfare is ~flat (~0.6) regardless of λ.** Messages compressed >3× with no visible welfare loss →
+   in this regime compression looks roughly **free** (bears on Q4 "price of compression"). But the
+   per-run noise is large and these are single seeds — *do not* rank λ by the 0.578–0.663 welfare spread;
+   it's within noise.
+4. **Methodological catch (important): total-token cost is a bad axis here.** Total tokens stay
+   ~2600–3000 *regardless of λ* because they're dominated by the **fixed prompt boilerplate** (JSON
+   spec + game description), which swamps the negotiation messages λ actually compresses. → Harness now
+   reports `tokens_in` (boilerplate) vs **`tokens_out`** (generation — what λ penalizes and compression
+   reduces) separately; **use `tokens_out` (or say-length / tokens-per-agreed-deal), not total, for H2.**
+
+### Chosen operating point
+
+**λ = 0.02** for the next phase: strongest compression with healthy agreement (63%) and (noisily) the
+best welfare in the grid, and the most genuinely-compressed emergent code. (Band 0.01–0.02 is fine.)
+
 ## Next
 
-- λ-grid on B1/B2 (`--lambda 0.005/0.01/0.02`) to recover a cooperating regime.
-- Multi-seed runs (`--seed 0..k`) for variance/CIs on H2.
-- Consider a stronger local model or report **tokens-per-agreed-deal** as the cost axis so agreement
-  rate stops confounding the frontier.
+- **Multi-seed at λ=0.02** (`--seed 0..4`) across B0/B1/B2 → variance + non-overlapping 95% CI /
+  Mann–Whitney, the real statistical H1/H2 (now reading `tokens_out`, not total, as cost).
+- Possibly a stronger local model (welfare ceiling is only ~0.63 on 7B) to lift the signal above noise.
 - Then [[chatterecon|M3]]: baselines A and PRICE → full [[pareto-welfare-vs-cost|Pareto frontier]].

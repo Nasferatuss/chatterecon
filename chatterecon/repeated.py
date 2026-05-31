@@ -52,6 +52,18 @@ class RunResult:
         return _mean([r.episode.tokens_in + r.episode.tokens_out for r in self.rounds])
 
     @property
+    def mean_tokens_in(self) -> float:
+        """Prompt-side tokens — dominated by the fixed JSON spec + game description (boilerplate).
+        Largely insensitive to message compression, so it swamps the H2 signal in ``mean_tokens``."""
+        return _mean([r.episode.tokens_in for r in self.rounds])
+
+    @property
+    def mean_tokens_out(self) -> float:
+        """Generation-side tokens — what λ actually penalizes and what compression reduces. This is
+        the cost axis that should respond to an emergent shorthand (use it, not total, for H2)."""
+        return _mean([r.episode.tokens_out for r in self.rounds])
+
+    @property
     def mean_net_payoff(self) -> float:
         return _mean([r.net_payoff for r in self.rounds])
 
@@ -74,7 +86,8 @@ class RunResult:
         first, second, delta = self.length_trend()
         return (
             f"arm={self.arm} λ={self.lambda_cost:g} rounds={len(self.rounds)} | "
-            f"mean ratio={self.mean_ratio:.3f} | mean tokens={self.mean_tokens:.0f} | "
+            f"mean ratio={self.mean_ratio:.3f} | mean tokens={self.mean_tokens:.0f} "
+            f"(in={self.mean_tokens_in:.0f} out={self.mean_tokens_out:.0f}) | "
             f"mean net={self.mean_net_payoff:.2f} | agree={self.agreement_rate:.0%} | "
             f"say-len {first:.0f}→{second:.0f} (Δ{delta:+.0f}) | notes={len(self.protocol_notes)}"
         )
