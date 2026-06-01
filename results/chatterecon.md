@@ -46,6 +46,17 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > **41 tests** (+4 backend). This unblocks **k-run variance + λ-grid sweeps** (H1/H2) that the free
 > GLM tier 429'd.
 
+> [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
+> are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent
+> controls and a shorthand reduces), so `net_payoff` is meaningful again; (2) **`SharedProtocol`
+> de-duplicates notes** (a convention reaffirmed costs prompt tokens once, not every round — early
+> runs paid 6× for the same `1W-2O`). (3) **M3 baselines built** (`baselines.py`): **PRICE**
+> (offers only, no language — communication lower bound) and **A** (hand-designed compact code
+> `<wood>/<ore>` — cheapness ceiling at given welfare), both LLM agents on the same token axis as
+> B0/B1/B2 via the shared `for_round` seam. Arm→agent map in `factory.py`; full-frontier driver
+> `run_m3.py` (all 5 arms × k seeds → welfare-vs-`tokens_out` table with CIs). **Gate: 47 tests**
+> (+5 M3, +dedup), all offline. Next: run the frontier sweep locally → place B2★ between PRICE and A.
+
 > [!success] M2 measured (local, 7B) — 2026-05-31 → 2026-06-01. First sweep + λ-grid + **multi-seed
 > CIs** (λ=0.02, seeds 0–4) on the RTX 4070. Full results + tables: **[[chatterecon-m2-results]]**.
 > Verdicts (5-seed, mean ± 95% CI): **H1 ✅** — message length B0 ~63 → B1 ~32 → B2 ~16 chars (penalty
@@ -109,7 +120,10 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   (B0/B1/B2). Sweep + λ-grid + 5-seed CIs done → [[chatterecon-m2-results]]: **H1 ✅**; **H2
   axis-dependent** (B2 cheaper on output tokens, not total — memory shifts cost output→input);
   penalty breaks cooperation, memory heals it. Pending refinement: λ on `tokens_out`, trim protocol.
-- **M3** — baselines A and PRICE → full Pareto frontier.
+- **M3** 🔨 *(harness built 2026-06-01)* — baselines **PRICE** (offers only) and **A** (designed
+  compact protocol) as constrained LLM agents (`baselines.py`); full-frontier driver `run_m3.py`
+  (all 5 arms × k seeds → welfare vs `tokens_out`). Offline-tested (47 tests). Pending: the live
+  frontier sweep on the local model → does B2★'s emergent shorthand approach A's designed cheapness?
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
 - **M5** — writeup / Habr: where it works, where it's theater.
 

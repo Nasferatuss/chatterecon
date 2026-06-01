@@ -23,8 +23,8 @@ import time
 from dataclasses import replace
 
 from chatterecon.arms import ARMS
+from chatterecon.factory import make_pair
 from chatterecon.llm import client_from_env
-from chatterecon.protocol_agent import ProtocolAgent
 from chatterecon.repeated import run_repeated
 from chatterecon.scenarios import generate_games
 from run_m1 import _load_dotenv  # reuse the M1 .env loader
@@ -34,8 +34,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="ChatterEcon M2 live run")
     ap.add_argument("--backend", default="glm", choices=["glm", "local"],
                     help="glm = cloud (needs GLM_API_KEY); local = Ollama on the GPU (no key)")
-    ap.add_argument("--arm", default="B2", choices=["B0", "B1", "B2"],
-                    help="experimental arm (default B2: penalty + shared memory)")
+    ap.add_argument("--arm", default="B2", choices=["PRICE", "B0", "B1", "B2", "A"],
+                    help="arm: B0/B1/B2 (M2) or PRICE/A baselines (M3); default B2")
     ap.add_argument("--rounds", type=int, default=3, help="number of repeated rounds")
     ap.add_argument("--seed", type=int, default=0, help="game-generator seed (reproducible)")
     ap.add_argument("--sleep", type=float, default=None,
@@ -58,8 +58,7 @@ def main() -> int:
         arm = replace(arm, lambda_cost=args.lambda_cost)
     llm = client_from_env(args.backend)
     games = generate_games(args.rounds, seed=args.seed)
-    a = ProtocolAgent("A", llm, arm)
-    b = ProtocolAgent("B", llm, arm)
+    a, b = make_pair(arm, llm)
 
     print(f"backend={args.backend}  model={llm.model}  arm={arm.name} (λ={arm.lambda_cost}, "
           f"shared_memory={arm.shared_memory})  rounds={args.rounds}")

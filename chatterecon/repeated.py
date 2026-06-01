@@ -11,7 +11,9 @@ Hypotheses this harness is built to test (DECISION_DOC §8):
 - **H1** — under penalty + shared memory, per-round message length falls across rounds while
   welfare holds (agents compress into a shorthand). Read from ``length_trend``.
 - **H2** — at equal welfare, B2 (penalty + memory) spends fewer tokens than B0 (free) / B1
-  (penalty, no memory). Read by comparing ``mean_ratio`` vs ``mean_tokens`` across arms.
+  (penalty, no memory). Read by comparing ``mean_ratio`` vs ``mean_tokens_out`` across arms
+  (use the generation axis, not ``mean_tokens`` total — the prompt boilerplate swamps total; see
+  the 2026-06-01 result in [[chatterecon-m2-results]]).
 
 Welfare is always scored by the oracle from the typed settlement, never from language or memos.
 """
@@ -31,7 +33,7 @@ from .protocol_agent import ProtocolAgent
 class RoundResult:
     index: int
     episode: EpisodeResult
-    net_payoff: float       # realized welfare − λ·(tokens_in + tokens_out)
+    net_payoff: float       # realized welfare − λ·tokens_out (see run_repeated for why out-only)
     avg_say_chars: float    # mean length of the round's free-form `say` messages (H1 proxy)
 
 
@@ -112,7 +114,12 @@ def run_repeated(
         ra = agent_a.for_round(game, shared)
         rb = agent_b.for_round(game, shared)
         ep = run_negotiation(game, ra, rb, max_messages=max_messages)
-        net = ep.realized - lam * (ep.tokens_in + ep.tokens_out)
+        # λ taxes GENERATION tokens only (tokens_out), not total. Rationale (2026-06-01 finding):
+        # tokens_in is dominated by the fixed prompt boilerplate (JSON spec + game description) the
+        # agent cannot control — taxing it just adds a constant and drowns the compression signal.
+        # tokens_out is what the agent actually emits and what an emergent shorthand reduces, so it
+        # is the only part λ should price. See [[chatterecon-m2-results]].
+        net = ep.realized - lam * ep.tokens_out
         rr = RoundResult(
             index=i,
             episode=ep,

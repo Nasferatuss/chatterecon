@@ -160,10 +160,11 @@ theater" result the project is after.
 
 ## Next
 
-- **Fix the cost model**: have λ penalize `tokens_out` (or negotiation-channel tokens), not total; this
-  makes `net_payoff` meaningful and lets B2's compression show up as a real payoff advantage.
-- **Reduce protocol carrying cost** (inject-on-reuse / summarize) and re-measure total-token H2.
-- **[[chatterecon|M3]]**: baselines A (hand-designed compact protocol) and PRICE → full
-  [[pareto-welfare-vs-cost|Pareto frontier]]; A is the cheapness ceiling B2's output-cost should be
-  judged against.
+- ✅ **Cost model fixed (2026-06-01):** λ now taxes `tokens_out` only — `net_payoff = realized −
+  λ·tokens_out` (see `repeated.py`); the boilerplate `tokens_in` no longer drowns the signal.
+- ✅ **Protocol carrying cost trimmed (2026-06-01):** `SharedProtocol` de-duplicates notes — a
+  reaffirmed convention is stored once, not re-injected every round.
+- 🔨 **M3 harness built:** PRICE (offers only) + A (designed compact code) baselines (`baselines.py`),
+  full-frontier driver `run_m3.py`. **Pending the live sweep** → place B2★ between PRICE (comm. lower
+  bound) and A (designed-cheap ceiling) on the welfare-vs-`tokens_out` plane.
 - Possibly a stronger local model — the 7B welfare ceiling (~0.63) caps the signal.

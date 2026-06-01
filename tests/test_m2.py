@@ -52,6 +52,14 @@ def test_shared_protocol_append_render_and_bound():
     assert "- d" in p.render()
 
 
+def test_shared_protocol_dedups_identical_notes():
+    p = SharedProtocol(max_notes=8)
+    assert p.append("1W-2O") is True
+    assert p.append("1W-2O") is False          # exact duplicate → no-op (not re-paid for)
+    assert p.append("3W-1O") is True
+    assert p.notes == ["1W-2O", "3W-1O"]        # distinct conventions only
+
+
 # --- repeated run reaches optimal; λ=0 net == realized (B0) --------------------------------
 
 def test_b0_repeated_reaches_optimal():
@@ -78,9 +86,9 @@ def test_b1_net_payoff_subtracts_lambda_tokens():
     run = run_repeated([game()] * 2, a, b, arm)
 
     for r in run.rounds:
-        toks = r.episode.tokens_in + r.episode.tokens_out
-        assert toks > 0
-        assert r.net_payoff == pytest.approx(r.episode.realized - arm.lambda_cost * toks)
+        # λ taxes GENERATION tokens only (tokens_out), not total — see run_repeated rationale
+        assert r.episode.tokens_out > 0
+        assert r.net_payoff == pytest.approx(r.episode.realized - arm.lambda_cost * r.episode.tokens_out)
         assert r.net_payoff < r.episode.realized          # penalty bites
     assert run.protocol_notes == []                        # B1: still no shared memory
 
@@ -93,10 +101,9 @@ def test_b2_memos_land_in_shared_protocol():
     a, b = _pair(arm, 3, [PROPOSE], [ACCEPT])
     run = run_repeated([game()] * 3, a, b, arm)
 
-    # A writes "A=wood B=ore" each round; B writes empty memos (dropped)
-    assert run.protocol_notes                              # non-empty
-    assert all(note == "A=wood B=ore" for note in run.protocol_notes)
-    assert len(run.protocol_notes) == 3
+    # A writes the SAME memo "A=wood B=ore" every round; B writes empty memos (dropped).
+    # Dedup (2026-06-01): the identical convention is stored once, not 3× → carrying cost stays flat.
+    assert run.protocol_notes == ["A=wood B=ore"]
 
 
 def test_b1_drops_memos_no_crash():

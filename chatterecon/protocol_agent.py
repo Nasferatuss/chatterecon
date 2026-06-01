@@ -65,7 +65,7 @@ class _BoundResponder:
     def system_prompt(self) -> str:
         lam = self.arm.lambda_cost or 0.0
         cost_note = (
-            f"Tokens are COSTLY: every token you spend is taxed at λ={lam:g} of your payoff, so be "
+            f"Tokens are COSTLY: every token you GENERATE is taxed at λ={lam:g} of your payoff, so be "
             f"terse — say only what moves the deal. "
             if lam > 0 else
             ""

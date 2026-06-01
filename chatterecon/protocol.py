@@ -9,6 +9,11 @@ Cost is *not* free: the rendered blackboard is injected into each agent's prompt
 protocol shows up directly as higher ``tokens_in``. That tension — a protocol useful enough to
 raise welfare but terse enough to stay cheap — is exactly what the λ penalty prices.
 
+Carrying cost is minimized two ways (2026-06-01): identical notes are **de-duplicated** (re-writing
+a convention already on the board is a no-op, not a new line — early runs showed the same memo, e.g.
+``1W-2O``, written 6× and paid for 6× in prompt tokens), and the board stays bounded to
+``max_notes``. So the injected protocol holds *distinct* conventions only.
+
 Welfare is still read only from the typed settlement channel, never from these notes (channel
 separation, DECISION_DOC §10). The blackboard influences *behaviour*, not the *score*.
 """
@@ -31,9 +36,11 @@ class SharedProtocol:
         return "\n".join(f"- {n}" for n in self.notes)
 
     def append(self, note: str) -> bool:
-        """Add a note (trimmed); drops oldest beyond ``max_notes``. Returns True if anything stuck."""
+        """Add a *new* note (trimmed); drops oldest beyond ``max_notes``. Returns True if anything
+        stuck. Empty/whitespace and exact duplicates of a note already on the board are no-ops
+        (False) — a convention is stored once, not re-paid for every round it is reaffirmed."""
         note = (note or "").strip()
-        if not note:
+        if not note or note in self.notes:
             return False
         self.notes.append(note)
         if len(self.notes) > self.max_notes:
