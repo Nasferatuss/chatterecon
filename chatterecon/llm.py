@@ -51,6 +51,23 @@ class MockLLM:
                          tokens_out=max(1, len(r)) // 4)
 
 
+_LAST_CALL = [0.0]  # module-global: timestamp of the last chat call (for the optional throttle)
+
+
+def _throttle() -> None:
+    """Enforce a minimum interval between *any* two chat calls when ``LLM_MIN_INTERVAL`` (seconds) is
+    set. Unlike per-round ``--sleep``, this also paces the back-to-back turns within a round — the gap
+    that lets a strict free-tier rate limit (e.g. GLM) 429 even when retry/backoff is enabled. Off by
+    default (interval 0), so local runs are unaffected."""
+    iv = float(os.environ.get("LLM_MIN_INTERVAL", "0") or 0)
+    if iv <= 0:
+        return
+    wait = iv - (time.monotonic() - _LAST_CALL[0])
+    if wait > 0:
+        time.sleep(wait)
+    _LAST_CALL[0] = time.monotonic()
+
+
 def _chat_complete(*, base_url: str, model: str, api_key: str, system: str, user: str,
                    temperature: float, timeout: float, max_retries: int,
                    backoff_base: float) -> LLMResult:
@@ -58,6 +75,7 @@ def _chat_complete(*, base_url: str, model: str, api_key: str, system: str, user
 
     Shared by every cloud/local backend so they behave identically. Non-429 HTTP errors are fatal
     (e.g. 400 bad model, 401 bad key) — retrying them just wastes calls."""
+    _throttle()
     body = json.dumps({
         "model": model,
         "messages": [

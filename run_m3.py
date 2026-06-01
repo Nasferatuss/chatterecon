@@ -17,6 +17,7 @@ import argparse
 import os
 import statistics as st
 import sys
+import time
 
 from chatterecon.arms import ARMS, ArmConfig
 from chatterecon.factory import make_pair
@@ -56,9 +57,13 @@ def main() -> int:
         print("GLM_API_KEY not set (or use --backend local — see LOCAL_SETUP.md)")
         return 1
 
+    # GLM's free tier rate-limits rapid serial calls → pace between rounds; local has no limit.
+    sleep_s = args.sleep if args.sleep is not None else (0.0 if args.backend == "local" else 2.0)
+    on_round = (lambda rr: time.sleep(sleep_s)) if sleep_s > 0 else None
+
     llm = client_from_env(args.backend)
     print(f"backend={args.backend}  model={llm.model}  scenario={args.scenario}  "
-          f"rounds={args.rounds}  seeds={args.seeds}  λ(B1/B2)={args.lambda_cost:g}\n")
+          f"rounds={args.rounds}  seeds={args.seeds}  λ(B1/B2)={args.lambda_cost:g}  sleep={sleep_s:g}\n")
 
     rows = []
     for name in args.arms:
@@ -70,7 +75,7 @@ def main() -> int:
         for seed in range(args.seeds):
             games = generate_games(args.rounds, seed=seed, family=args.scenario)
             a, b = make_pair(arm, llm)
-            run = run_repeated(games, a, b, arm)
+            run = run_repeated(games, a, b, arm, on_round=on_round)
             ratios.append(run.mean_ratio)
             outs.append(run.mean_tokens_out)
             totals.append(run.mean_tokens)
