@@ -3,7 +3,7 @@ type: project
 tags: [project, chatterecon, results, emergent-communication, experiment]
 sources: [decision-doc]
 updated: 2026-05-31
-status: local M2 sweep + λ-grid (qwen2.5:7b, seed 0) — H1 supported, B2 cooperation robust to λ, cost-axis fix; multi-seed CIs next
+status: M2 multi-seed done (qwen2.5:7b, λ=0.02, seeds 0–4) — H1 ✅, H2 axis-dependent (B2 cheaper on output, not total), penalty-breaks/memory-heals cooperation; cost-model fix + M3 next
 ---
 
 # ChatterEcon — M2 first sweep results (local 7B)
@@ -99,13 +99,71 @@ and λ=0.05 points from the first sweep, B2 across the full grid:
 **λ = 0.02** for the next phase: strongest compression with healthy agreement (63%) and (noisily) the
 best welfare in the grid, and the most genuinely-compressed emergent code. (Band 0.01–0.02 is fine.)
 
+## Multi-seed results (2026-06-01, λ=0.02, seeds 0–4, 30 rounds each, qwen2.5:7b)
+
+The real statistical pass: 5 seeds per arm, mean ± rough 95% CI (t, 4 df). B0 is the λ=0 control;
+B1/B2 at λ=0.02. Same games per seed across arms (paired).
+
+| metric | B0 (λ=0 control) | B1 (λ=0.02, no mem) | B2★ (λ=0.02, shared mem) |
+|--------|------------------|---------------------|--------------------------|
+| welfare ratio | 0.628 ± 0.058 | 0.618 ± 0.019 | 0.637 ± 0.063 |
+| **out tokens** (what λ presses) | 381 ± 28 | 368 ± 13 | **298 ± 42** |
+| in tokens (boilerplate + notebook) | 1844 ± 164 | 2200 ± 66 | 2341 ± 349 |
+| total tokens | 2225 ± 191 | 2568 ± 77 | 2553 ± 288 |
+| agreement | 55% ± 11 | **33% ± 5** | 57% ± 18 |
+| message length (absolute) | ~63, flat | ~32, flat | **~16, falling** |
+
+### H1 — compression under penalty → ✅ confirmed, robust across 5 seeds
+
+Message length: **B0 ~63 → B1 ~32 → B2 ~16 chars.** The penalty alone halves it; shared memory halves
+it again. Refinement: **B1 is uniformly terser but does NOT trend down** (no shared substrate for a code
+to converge on), whereas **B2 is shortest AND keeps shrinking within a run** (single-digit chars in some
+seeds). So the *learning of a code* is the shared-memory effect, not the penalty's.
+
+### H2 — B2 cheaper at equal welfare → ⚠️ axis-dependent (the key finding)
+
+- **Welfare is equal across all three arms** (0.62–0.64, CIs fully overlap) → the "at equal welfare"
+  precondition genuinely holds.
+- **On generation cost (out tokens) B2 is cheapest: 298 vs 381 (B0) / 368 (B1)** — CIs barely/don't
+  overlap. So on the axis λ actually targets, **B2 is ~22% cheaper to *talk* at equal welfare → H2 holds.**
+- **On total tokens B2 is NOT cheaper** (2553 ≈ B1 2568 > B0 2225): the shared blackboard adds **~500
+  input tokens every round**. **The shared protocol shifts cost from output to input, it doesn't net-reduce
+  tokens.** Even price-weighted (output ~3–4× input), B2's ~83-token output saving (×4 ≈ 330) doesn't
+  offset its ~500-token input overhead → B2 ≈ break-even-to-slightly-worse on $ in this toy regime.
+
+### Bonus — cleanest cross-seed effect: penalty breaks cooperation, memory heals it
+
+Agreement: **B1 33% vs B0 55% and B2 57%.** B1 is consistently lowest on every seed (27–37%), non-
+overlapping with B0/B2. The token penalty alone makes agents stingy and they fail to close deals; the
+shared blackboard restores agreement to baseline. This is the most statistically solid separation in M2.
+
+### Welfare unaffected by compression (Q4)
+
+Message length fell ~4× (B0→B2) with no welfare drop (ratio flat ~0.63 across arms) → in this regime
+compression is **~free on quality**.
+
+### Honest thesis read (for [[chatterecon|M5]])
+
+Emergent shorthand is real and robust (H1) and makes agents cheaper to *talk* without hurting welfare
+(H2 on output) — but the shared memory that carries the code costs tokens to inject every round, which
+cancels the net token saving. **The code compresses communication; whether that's a *net* win depends on
+the cost model and on making the protocol cheap to carry.** Exactly the "where it works / where it's
+theater" result the project is after.
+
+### Metric flags exposed (fix before M3 frontier)
+
+1. `net_payoff` penalizes **total** tokens — dominated by the ~1800-token fixed prompt boilerplate the
+   agents can't control → net is hugely negative and uninformative. **λ should penalize out/message
+   tokens** (what agents control and what the shorthand reduces).
+2. The shared-protocol carrying cost should be charged honestly but also **minimized** (only inject notes
+   that get reused, or summarize) so B2's communication win isn't auto-erased by its memory overhead.
+
 ## Next
 
-> [!info] In flight (2026-05-31, overnight) — multi-seed run launched on the MSI: λ=0.02, seeds 0–4,
-> arms B0 (λ=0 control) / B1 / B2, 30 rounds each (15 runs). Full output → `/tmp/m2_*.txt`; owner will
-> paste the 15 `arm=` summary lines next session for the CI / H1 / H2 analysis below.
-
-- **Multi-seed at λ=0.02** (`--seed 0..4`) across B0/B1/B2 → variance + non-overlapping 95% CI /
-  Mann–Whitney, the real statistical H1/H2 (now reading `tokens_out`, not total, as cost).
-- Possibly a stronger local model (welfare ceiling is only ~0.63 on 7B) to lift the signal above noise.
-- Then [[chatterecon|M3]]: baselines A and PRICE → full [[pareto-welfare-vs-cost|Pareto frontier]].
+- **Fix the cost model**: have λ penalize `tokens_out` (or negotiation-channel tokens), not total; this
+  makes `net_payoff` meaningful and lets B2's compression show up as a real payoff advantage.
+- **Reduce protocol carrying cost** (inject-on-reuse / summarize) and re-measure total-token H2.
+- **[[chatterecon|M3]]**: baselines A (hand-designed compact protocol) and PRICE → full
+  [[pareto-welfare-vs-cost|Pareto frontier]]; A is the cheapness ceiling B2's output-cost should be
+  judged against.
+- Possibly a stronger local model — the 7B welfare ceiling (~0.63) caps the signal.

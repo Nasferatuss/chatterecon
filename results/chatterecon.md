@@ -2,8 +2,8 @@
 type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
-updated: 2026-05-31
-status: M0+M1+M2 built; first local M2 sweep run (H1 ✅, H2 confounded) — see [[chatterecon-m2-results]]
+updated: 2026-06-01
+status: M0+M1+M2 measured (5-seed CIs); H1 ✅, H2 axis-dependent (B2 cheaper on output not total) — see [[chatterecon-m2-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -46,14 +46,16 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > **41 tests** (+4 backend). This unblocks **k-run variance + λ-grid sweeps** (H1/H2) that the free
 > GLM tier 429'd.
 
-> [!success] First local M2 sweep — 2026-05-31. Ran B0/B1/B2 × 30 rounds (seed 0, `qwen2.5:7b`) on
-> the RTX 4070. Full results + table: **[[chatterecon-m2-results]]**. Verdicts: **H1 ✅** (say-len
-> flat 65→65 at λ=0, collapses to ~18 and trends down under λ>0 — control behaves) · **H2 ⚠️
-> confounded** — B0 is literally cheapest+best, but token cost is driven by *agreement rate* not
-> verbosity; λ=0.05 cratered B1 agreement to 13% (→ ran to message cap → expensive), while shared
-> memory rescued B2 to 57% and B2 ≻ B1 on all axes. **Emergent shorthand appeared** in the B2
-> blackboard (`1W-2O`, `3W-1O`). Caveats: single seed, weak 7B (welfare ceiling 0.63), λ too harsh.
-> Added `run_m2.py --lambda` to override λ for a calibration grid. Next: λ-grid + multi-seed CIs.
+> [!success] M2 measured (local, 7B) — 2026-05-31 → 2026-06-01. First sweep + λ-grid + **multi-seed
+> CIs** (λ=0.02, seeds 0–4) on the RTX 4070. Full results + tables: **[[chatterecon-m2-results]]**.
+> Verdicts (5-seed, mean ± 95% CI): **H1 ✅** — message length B0 ~63 → B1 ~32 → B2 ~16 chars (penalty
+> halves it, memory halves it again; only B2 keeps shrinking — a code converging). **H2 ⚠️
+> axis-dependent (the key result)** — at equal welfare (all ~0.63), B2 is cheapest on **output tokens**
+> (298 vs 381/368 → ~22% cheaper to *talk*), but NOT on **total** (the shared blackboard adds ~500
+> input tok/round): **shared memory shifts cost output→input rather than net-reducing it.** **Cleanest
+> effect:** penalty breaks cooperation (B1 agreement 33%), shared memory heals it (B2 57% ≈ B0 55%).
+> Compression is ~free on welfare (Q4). Caveats: 7B ceiling ~0.63; `net_payoff` wrongly penalizes total
+> (boilerplate-dominated). Next: fix cost model (λ on `tokens_out`), trim protocol overhead, then M3.
 
 ## Research questions
 
@@ -103,9 +105,10 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   validated on 3 manual cases. *Gate passed before spending tokens.* Repo: `chatterecon/`.
 - **M1** ✅ *(built 2026-05-30)* — LLM, free-form (B0): do agents reach decent welfare? GLM backend,
   agreement-based stop, token metering live. Offline-tested; needs a GLM key for a live run.
-- **M2** ✅ *(built 2026-05-30; first sweep 2026-05-31)* — repeated rounds + shared memory + λ
-  (B0/B1/B2). Core harness done; first local-backend sweep done → [[chatterecon-m2-results]]
-  (H1 ✅, H2 confounded by agreement rate, shorthand visible). Still pending: λ-grid + multi-seed CIs.
+- **M2** ✅ *(built 2026-05-30; measured 2026-06-01)* — repeated rounds + shared memory + λ
+  (B0/B1/B2). Sweep + λ-grid + 5-seed CIs done → [[chatterecon-m2-results]]: **H1 ✅**; **H2
+  axis-dependent** (B2 cheaper on output tokens, not total — memory shifts cost output→input);
+  penalty breaks cooperation, memory heals it. Pending refinement: λ on `tokens_out`, trim protocol.
 - **M3** — baselines A and PRICE → full Pareto frontier.
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
 - **M5** — writeup / Habr: where it works, where it's theater.
