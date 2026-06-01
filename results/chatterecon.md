@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-06-01
-status: M0+M1+M2 measured (5-seed CIs); H1 ✅, H2 axis-dependent (B2 cheaper on output not total) — see [[chatterecon-m2-results]]
+status: M0–M3 done; frontier ordering PRICE<A<B2<B1≈B0 confirmed but PRICE dominates ("theater" on easy task) — see [[chatterecon-m3-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -45,6 +45,15 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > `qwen2.5:7b-instruct` (fits 8 GB VRAM). Beginner setup guide: `chatterecon/LOCAL_SETUP.md`.
 > **41 tests** (+4 backend). This unblocks **k-run variance + λ-grid sweeps** (H1/H2) that the free
 > GLM tier 429'd.
+
+> [!success] M3 frontier run — 2026-06-01. Full 5-arm Pareto frontier (local 7B, 3 seeds × 20
+> rounds): **[[chatterecon-m3-results]]**. **Result 1 — predicted ordering confirmed:** at equal
+> welfare (~0.64, CIs overlap), output cost is monotone **PRICE (194) < A (253) < B2★ (309) < B1
+> (372) ≈ B0 (380)** — the emergent shorthand B2 sits between the designed protocol A and free
+> language B0, recovering ~56% of the free→designed gap with no design. **Result 2 — first honest
+> "theater" verdict:** PRICE dominates the whole frontier (cheapest + best welfare + 88% agreement),
+> so on this easy 2-item game *not talking beats talking* — language is a ~115-out-token premium with
+> no welfare gain. Next: harder scenarios where offers alone don't suffice (give language a fair shot).
 
 > [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
 > are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent
@@ -120,10 +129,10 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   (B0/B1/B2). Sweep + λ-grid + 5-seed CIs done → [[chatterecon-m2-results]]: **H1 ✅**; **H2
   axis-dependent** (B2 cheaper on output tokens, not total — memory shifts cost output→input);
   penalty breaks cooperation, memory heals it. Pending refinement: λ on `tokens_out`, trim protocol.
-- **M3** 🔨 *(harness built 2026-06-01)* — baselines **PRICE** (offers only) and **A** (designed
-  compact protocol) as constrained LLM agents (`baselines.py`); full-frontier driver `run_m3.py`
-  (all 5 arms × k seeds → welfare vs `tokens_out`). Offline-tested (47 tests). Pending: the live
-  frontier sweep on the local model → does B2★'s emergent shorthand approach A's designed cheapness?
+- **M3** ✅ *(built + run 2026-06-01)* — baselines **PRICE** and **A** (`baselines.py`); full-frontier
+  driver `run_m3.py`. Live frontier → [[chatterecon-m3-results]]: predicted cost ordering confirmed
+  (PRICE < A < B2★ < B1 ≈ B0 at equal welfare; B2 recovers ~56% of free→designed gap), **but PRICE
+  dominates → first honest "theater" verdict** (language doesn't pay on this easy task). 47 tests.
 - **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
 - **M5** — writeup / Habr: where it works, where it's theater.
 
