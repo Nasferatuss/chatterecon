@@ -3,7 +3,7 @@ type: project
 tags: [project, chatterecon, results, pareto, emergent-communication, experiment]
 sources: [decision-doc]
 updated: 2026-06-01
-status: M3 frontier run (qwen2.5:7b, 5 arms × 3 seeds × 20 rounds) — predicted cost ordering confirmed; PRICE dominates → first honest "theater" verdict
+status: M3 frontier (2-item + 6-item bundle, qwen2.5:7b) — PRICE dominates both; (A) hypothesis refuted (gap widens with complexity); structured offers scale, 7B language negotiation doesn't. Next: stronger model to disambiguate
 ---
 
 # ChatterEcon — M3 results: the full welfare-vs-cost frontier
@@ -68,3 +68,39 @@ model. Feeds [[chatterecon|M4]] (emergence/transfer analysis) and [[chatterecon|
 > item set (kept-units CSV in item order). Run with `--scenario bundle` on `run_m2.py`/`run_m3.py`.
 > 51 tests. **Open question this targets:** does a high-dimensional recurring deal let language (B2)
 > finally close the cost gap to / beat PRICE, or is PRICE's no-language floor still unbeatable?
+
+## Bundle-family frontier (2026-06-01, 6-item, 3 seeds × 20 rounds, qwen2.5:7b)
+
+| arm | welfare ratio | out-tok (cost) | total-tok | agreement |
+|-----|---------------|----------------|-----------|-----------|
+| **PRICE** | **0.570 ± 0.009** | **452 ± 36** | 2325 | **90%** |
+| B0 (free language) | 0.282 ± 0.089 | 560 ± 74 | 3204 | 32% |
+| B1 (penalty, no mem) | 0.182 ± 0.085 | 513 ± 15 | 3747 | 7% |
+| B2★ (emergent) | 0.256 ± 0.114 | 467 ± 86 | 3748 | 22% |
+| A (designed code) | 0.281 ± 0.025 | 663 ± 93 | 3647 | 33% |
+
+### (A) hypothesis REFUTED — the gap widened, didn't close
+
+Making deals high-dimensional did the opposite of the hope: **PRICE's dominance grew.** PRICE keeps
+welfare 0.57 (rock-steady ±0.009) and 90% agreement while **every language arm collapses to ~0.18–0.28
+welfare (≈half of PRICE) and 7–33% agreement** — and PRICE is still the cheapest (out-tok 452, total
+2325). A (designed code) is now the *priciest* (663 out-tok): with no agreement it burns rounds re-proposing.
+
+### The real finding (sharper than "theater")
+
+It is **not** that the task was "too easy." It is that **structured numeric offers scale with deal
+complexity while LLM language negotiation does not — at least at 7B.** The model reliably emits a valid
+6-item offer (PRICE), but cannot run a coherent 6-item *natural-language* haggle: coordination and
+agreement crater. Compression still happens (B2 say-len 38→15, notes form) but is **decoupled from
+welfare** — agents compress the chatter while failing the actual split. Memory still helps marginally
+(B2 0.256 > B1 0.182; agree 22% > 7%), but everything sits far below PRICE. Across *both* task
+complexities (2-item M3 and 6-item bundle), the structured protocol dominates language for this model,
+and the gap grows with dimensionality.
+
+### Open confound → next experiment
+
+Is this **7B weakness** or is **language genuinely unnecessary** here? To disambiguate, re-run a
+(reduced) frontier on a stronger model — GLM `glm-4.5-flash` hit welfare 1.000 at M1. If a capable
+negotiator makes language competitive, the verdict was a capability artifact; if "theater" survives a
+strong model, the task structure (offers suffice) is the real story → then move to scenarios that
+*require* communication (hidden info that must be explained, plan B). Feeds [[chatterecon|M4]]/[[chatterecon|M5]].

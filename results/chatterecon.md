@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-06-01
-status: M0–M3 done; frontier ordering PRICE<A<B2<B1≈B0 confirmed but PRICE dominates ("theater" on easy task) — see [[chatterecon-m3-results]]
+status: M0–M3 done; PRICE dominates on both 2-item & 6-item tasks (gap grows with complexity) — structured offers scale, 7B language doesn't; next = stronger model to disambiguate. See [[chatterecon-m3-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -53,7 +53,15 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > language B0, recovering ~56% of the free→designed gap with no design. **Result 2 — first honest
 > "theater" verdict:** PRICE dominates the whole frontier (cheapest + best welfare + 88% agreement),
 > so on this easy 2-item game *not talking beats talking* — language is a ~115-out-token premium with
-> no welfare gain. Next: harder scenarios where offers alone don't suffice (give language a fair shot).
+> no welfare gain.
+
+> [!warning] (A) harder scenarios REFUTED the fix — 2026-06-01. Ran the frontier on the new 6-item
+> **bundle** family ([[chatterecon-m3-results]]): the gap *widened*. PRICE holds welfare 0.57 / 90%
+> agreement while every language arm collapses to ~0.18–0.28 welfare and 7–33% agreement (and PRICE is
+> still cheapest). Sharper finding: **structured offers scale with deal complexity; 7B language
+> negotiation does not** — compression still happens (B2 say-len 38→15) but is decoupled from welfare.
+> Open confound: 7B weakness vs language genuinely unneeded. Next: re-run on a stronger model (GLM,
+> which hit 1.000 at M1) to disambiguate, then scenarios that *require* communication (plan B).
 
 > [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
 > are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent
