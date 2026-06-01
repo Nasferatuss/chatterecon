@@ -60,3 +60,11 @@ language is theater vs. price-only). The scientifically interesting next move is
 where offers alone are insufficient** — hidden/complex structure, more items, asymmetric info that must
 be *explained* not just proposed — to give language a fair chance to beat PRICE. Plus possibly a stronger
 model. Feeds [[chatterecon|M4]] (emergence/transfer analysis) and [[chatterecon|M5]] (the honest writeup).
+
+> [!note] (A) testbed built — 2026-06-01. Added a **6-item "bundle" scenario family** (`scenarios.py`):
+> two stable item families (A-family wood/grain/stone, B-family ore/cloth/spice), so the optimal deal
+> recurs in *type* every round while quantities vary — a learned shorthand can name the recurring
+> bundle, whereas PRICE must restate a six-item vector each round. A's compact code generalized to any
+> item set (kept-units CSV in item order). Run with `--scenario bundle` on `run_m2.py`/`run_m3.py`.
+> 51 tests. **Open question this targets:** does a high-dimensional recurring deal let language (B2)
+> finally close the cost gap to / beat PRICE, or is PRICE's no-language floor still unbeatable?

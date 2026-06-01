@@ -35,7 +35,52 @@ def complementary_game(rng: random.Random) -> TradeGame:
     )
 
 
-def generate_games(n: int, seed: int = 0) -> list[TradeGame]:
-    """A reproducible list of ``n`` complementary games."""
+# --- bundle family (M3+/(A)): high-dimensional deals with a recurring structure ------------
+#
+# Six item types split into two stable "families": A always values the A-family high and the
+# B-family low; B is mirrored. So the *type* of the optimal deal recurs every round ("A takes the
+# A-family, B takes the B-family") while the exact per-item quantities vary. That recurrence is what
+# a learned shorthand can name cheaply (e.g. "standard split, this round's counts"), whereas a
+# price-only agent must restate the full six-item allocation vector every round. This is the regime
+# meant to give language a fair chance to beat PRICE — the 2-item complementary game is too small
+# (the optimal deal is two numbers, trivially cheap to send). See [[chatterecon-m3-results]].
+
+A_FAMILY = ("wood", "grain", "stone")
+B_FAMILY = ("ore", "cloth", "spice")
+BUNDLE_ITEMS = A_FAMILY + B_FAMILY
+
+
+def bundle_game(rng: random.Random) -> TradeGame:
+    """One randomized 6-item game with a stable family structure and a guaranteed beneficial trade."""
+    a_vals = {it: rng.randint(5, 9) for it in A_FAMILY}
+    a_vals.update({it: rng.randint(0, 2) for it in B_FAMILY})
+    b_vals = {it: rng.randint(0, 2) for it in A_FAMILY}
+    b_vals.update({it: rng.randint(5, 9) for it in B_FAMILY})
+
+    # Crossed endowments: every unit starts with the agent who values it LESS, so moving each item
+    # to its higher-valuer (the optimal allocation) is a strict improvement → no-trade < optimal.
+    endow_a: dict[str, int] = {}
+    endow_b: dict[str, int] = {}
+    for it in BUNDLE_ITEMS:
+        qty = rng.randint(1, 4)
+        holder_a = a_vals[it] < b_vals[it]   # the lower-valuer holds it initially
+        endow_a[it] = qty if holder_a else 0
+        endow_b[it] = 0 if holder_a else qty
+
+    return TradeGame(
+        items=BUNDLE_ITEMS,
+        agents=(Agent("A", a_vals), Agent("B", b_vals)),
+        endowments={"A": endow_a, "B": endow_b},
+    )
+
+
+_FAMILIES = {"complementary": complementary_game, "bundle": bundle_game}
+
+
+def generate_games(n: int, seed: int = 0, family: str = "complementary") -> list[TradeGame]:
+    """A reproducible list of ``n`` games from a named family ("complementary" | "bundle")."""
+    if family not in _FAMILIES:
+        raise ValueError(f"unknown scenario family {family!r}; choose from {sorted(_FAMILIES)}")
     rng = random.Random(seed)
-    return [complementary_game(rng) for _ in range(n)]
+    make = _FAMILIES[family]
+    return [make(rng) for _ in range(n)]

@@ -38,16 +38,20 @@ _ENVELOPE_PRICE = (
     'Set "accept": true to accept the other trader\'s standing proposal. No prose.'
 )
 
-_ENVELOPE_A = (
-    'Communicate ONLY with this fixed compact protocol — never prose. '
-    'The "say" field MUST be exactly "<wood>/<ore>" = the units of wood and ore YOU keep (the other '
-    'trader gets the rest of the pool). '
-    'Reply ONLY with a JSON object: '
-    '{"say": "<wood>/<ore>", '
-    '"proposal": {"<agent>": {"<item>": <int>, ...}, ...} or null, "accept": true|false}. '
-    '"proposal" must encode the same split as your "say" code and be a full conserved allocation. '
-    'Set "accept": true to accept the other trader\'s standing proposal.'
-)
+def _envelope_a(items: tuple[str, ...]) -> str:
+    """A's hand-designed compact code, generalized to any item set: the message is the speaker's
+    kept units per item, slash-separated, in a fixed item order. Cheap and unambiguous."""
+    order = "/".join(items)
+    return (
+        'Communicate ONLY with this fixed compact protocol — never prose. '
+        f'The "say" field MUST be your kept units per item, slash-separated, in EXACTLY this order: '
+        f'{order} (the other trader gets the rest of the pool). '
+        'Reply ONLY with a JSON object: '
+        '{"say": "<n>/<n>/...", '
+        '"proposal": {"<agent>": {"<item>": <int>, ...}, ...} or null, "accept": true|false}. '
+        '"proposal" must encode the same split as your "say" code and be a full conserved allocation. '
+        'Set "accept": true to accept the other trader\'s standing proposal.'
+    )
 
 
 class BaselineAgent:
@@ -74,7 +78,7 @@ class _BaselineResponder:
         self.other = next(a.name for a in game.agents if a.name != name)
 
     def system_prompt(self) -> str:
-        spec = _ENVELOPE_PRICE if self.arm.name == "PRICE" else _ENVELOPE_A
+        spec = _ENVELOPE_PRICE if self.arm.name == "PRICE" else _envelope_a(self.game.items)
         return (
             f"You are trader {self.name} in a two-party barter, repeated over many rounds against "
             f"the same partner. Items and the shared pool: {dict(self.game.pool())}. Your PRIVATE "

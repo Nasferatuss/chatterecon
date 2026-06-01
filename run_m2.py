@@ -38,6 +38,8 @@ def main() -> int:
                     help="arm: B0/B1/B2 (M2) or PRICE/A baselines (M3); default B2")
     ap.add_argument("--rounds", type=int, default=3, help="number of repeated rounds")
     ap.add_argument("--seed", type=int, default=0, help="game-generator seed (reproducible)")
+    ap.add_argument("--scenario", default="complementary", choices=["complementary", "bundle"],
+                    help="game family: complementary (2-item) or bundle (6-item, recurring structure)")
     ap.add_argument("--sleep", type=float, default=None,
                     help="seconds to pause between rounds (default: 2 for glm, 0 for local)")
     ap.add_argument("--lambda", dest="lambda_cost", type=float, default=None,
@@ -57,11 +59,11 @@ def main() -> int:
     if args.lambda_cost is not None and arm.lambda_cost is not None:
         arm = replace(arm, lambda_cost=args.lambda_cost)
     llm = client_from_env(args.backend)
-    games = generate_games(args.rounds, seed=args.seed)
+    games = generate_games(args.rounds, seed=args.seed, family=args.scenario)
     a, b = make_pair(arm, llm)
 
     print(f"backend={args.backend}  model={llm.model}  arm={arm.name} (λ={arm.lambda_cost}, "
-          f"shared_memory={arm.shared_memory})  rounds={args.rounds}")
+          f"shared_memory={arm.shared_memory})  scenario={args.scenario}  rounds={args.rounds}")
     print(f"  {arm.note}\n")
 
     def show(rr):

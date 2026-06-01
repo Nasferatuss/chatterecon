@@ -46,6 +46,8 @@ def main() -> int:
                     help="λ for B1/B2 (PRICE/B0/A have no penalty); default 0.02")
     ap.add_argument("--arms", nargs="+", default=ARM_ORDER, choices=ARM_ORDER,
                     help="subset/order of arms to run (default: all five)")
+    ap.add_argument("--scenario", default="complementary", choices=["complementary", "bundle"],
+                    help="game family: complementary (2-item) or bundle (6-item, recurring structure)")
     ap.add_argument("--sleep", type=float, default=None)
     args = ap.parse_args()
 
@@ -55,8 +57,8 @@ def main() -> int:
         return 1
 
     llm = client_from_env(args.backend)
-    print(f"backend={args.backend}  model={llm.model}  rounds={args.rounds}  seeds={args.seeds}  "
-          f"λ(B1/B2)={args.lambda_cost:g}\n")
+    print(f"backend={args.backend}  model={llm.model}  scenario={args.scenario}  "
+          f"rounds={args.rounds}  seeds={args.seeds}  λ(B1/B2)={args.lambda_cost:g}\n")
 
     rows = []
     for name in args.arms:
@@ -66,7 +68,7 @@ def main() -> int:
             arm = replace(arm, lambda_cost=args.lambda_cost)
         ratios, outs, totals, agrees = [], [], [], []
         for seed in range(args.seeds):
-            games = generate_games(args.rounds, seed=seed)
+            games = generate_games(args.rounds, seed=seed, family=args.scenario)
             a, b = make_pair(arm, llm)
             run = run_repeated(games, a, b, arm)
             ratios.append(run.mean_ratio)
