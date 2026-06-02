@@ -142,6 +142,43 @@ class GLMClient:
 
 
 @dataclass
+class AnthropicClient:
+    """Anthropic (Claude) via its OpenAI-compatible endpoint — the *strong* cloud model for the
+    Plan C diagnostic (disentangles "7B too weak" from "language genuinely unneeded").
+
+    Anthropic exposes an OpenAI-shaped ``/chat/completions`` at ``https://api.anthropic.com/v1/``,
+    so the shared ``_chat_complete`` works unchanged — only base_url, key, and model differ.
+          ANTHROPIC_API_KEY    (required)   ANTHROPIC_BASE_URL (default api.anthropic.com/v1)
+          ANTHROPIC_AGENT_MODEL (default claude-sonnet-4-6 — strong but cheaper than Opus)"""
+
+    model: str
+    api_key: str
+    base_url: str = "https://api.anthropic.com/v1"
+    temperature: float = 0.7
+    timeout: float = 60.0
+    max_retries: int = 3
+    backoff_base: float = 4.0
+
+    @classmethod
+    def from_env(cls, model: str | None = None) -> "AnthropicClient":
+        key = os.environ.get("ANTHROPIC_API_KEY")
+        if not key:
+            raise RuntimeError("ANTHROPIC_API_KEY is not set — export it (do not commit it)")
+        return cls(
+            model=model or os.environ.get("ANTHROPIC_AGENT_MODEL", "claude-sonnet-4-6"),
+            api_key=key,
+            base_url=os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com/v1"),
+        )
+
+    def complete(self, system: str, user: str) -> LLMResult:
+        return _chat_complete(
+            base_url=self.base_url, model=self.model, api_key=self.api_key,
+            system=system, user=user, temperature=self.temperature, timeout=self.timeout,
+            max_retries=self.max_retries, backoff_base=self.backoff_base,
+        )
+
+
+@dataclass
 class OllamaClient:
     """Local model via Ollama's OpenAI-compatible endpoint (no key, no rate limit, no $).
 
@@ -173,10 +210,13 @@ class OllamaClient:
 
 
 def client_from_env(backend: str) -> LLMClient:
-    """Build the requested backend from environment. ``backend`` is "glm" (cloud) or "local" (Ollama)."""
+    """Build the requested backend from environment. ``backend`` is "glm" (cloud), "anthropic"
+    (strong cloud, OpenAI-compat), or "local" (Ollama)."""
     b = backend.lower()
     if b == "glm":
         return GLMClient.from_env()
+    if b in ("anthropic", "claude"):
+        return AnthropicClient.from_env()
     if b in ("local", "ollama"):
         return OllamaClient.from_env()
-    raise ValueError(f"unknown backend {backend!r} (expected 'glm' or 'local')")
+    raise ValueError(f"unknown backend {backend!r} (expected 'glm', 'anthropic', or 'local')")

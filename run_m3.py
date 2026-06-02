@@ -40,7 +40,7 @@ def _ci(xs: list[float]) -> tuple[float, float]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="ChatterEcon M3 frontier run")
-    ap.add_argument("--backend", default="local", choices=["glm", "local"])
+    ap.add_argument("--backend", default="local", choices=["glm", "anthropic", "local"])
     ap.add_argument("--rounds", type=int, default=20, help="rounds per (arm, seed)")
     ap.add_argument("--seeds", type=int, default=3, help="number of seeds (0..seeds-1) per arm")
     ap.add_argument("--lambda", dest="lambda_cost", type=float, default=0.02,
@@ -55,6 +55,9 @@ def main() -> int:
     _load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
     if args.backend == "glm" and not os.environ.get("GLM_API_KEY"):
         print("GLM_API_KEY not set (or use --backend local — see LOCAL_SETUP.md)")
+        return 1
+    if args.backend == "anthropic" and not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY not set — add it to chatterecon/.env (do not commit it)")
         return 1
 
     # GLM's free tier rate-limits rapid serial calls → pace between rounds; local has no limit.

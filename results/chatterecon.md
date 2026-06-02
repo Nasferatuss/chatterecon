@@ -2,8 +2,8 @@
 type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
-updated: 2026-06-01
-status: M0–M3 done; PRICE dominates on both 2-item & 6-item tasks (gap grows with complexity) — structured offers scale, 7B language doesn't; next = stronger model to disambiguate. See [[chatterecon-m3-results]]
+updated: 2026-06-02
+status: M0–M3 done + Plan C resolves the confound. On 7B PRICE dominates (offers scale, language doesn't); on a STRONG model (claude-sonnet-4-6) the bundle flips — B2★ emergent shorthand Pareto-dominates (welfare 1.000, cheapest). Capability is the hinge; "theater" lifts for capable models. Next: dense confirm run. See [[chatterecon-m3-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -62,6 +62,18 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > negotiation does not** — compression still happens (B2 say-len 38→15) but is decoupled from welfare.
 > Open confound: 7B weakness vs language genuinely unneeded. Next: re-run on a stronger model (GLM,
 > which hit 1.000 at M1) to disambiguate, then scenarios that *require* communication (plan B).
+
+> [!success] Plan C — confound RESOLVED, verdict flips — 2026-06-02. Re-ran the reduced bundle frontier
+> (PRICE/B0/B2★, 8 rounds × 2 seeds) on a strong model — **`claude-sonnet-4-6`** via a new
+> OpenAI-compatible `anthropic` backend (`llm.py`; GLM paid top-up never landed, so we switched
+> providers; ≈ $3). On the *same* 6-item bundle the result **inverts**: **B2★ emergent shorthand
+> Pareto-dominates** — welfare **1.000**, agreement 100%, **and cheapest** (out-tok 170 vs PRICE 516 /
+> B0 627; total 1333). Dominance holds **per-seed**, not a wide-CI artifact. So the 7B collapse was
+> **model weakness, not "language unneeded"**: a capable negotiator runs a coherent 6-item NL haggle,
+> hits the optimum, and under λ compresses it into a cheap shorthand (say-len ~40→~10). **H1 + H2 both
+> confirmed**, compression now *coupled* to welfare. The "theater" verdict lifts for capable models →
+> first clean positive. Caveat: n=2 seeds, B1/A not run. See [[chatterecon-m3-results]]. Next: dense
+> confirm run (full 5 arms, ≥3 seeds on Sonnet) before M5.
 
 > [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
 > are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent

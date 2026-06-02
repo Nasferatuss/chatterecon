@@ -2,8 +2,8 @@
 type: project
 tags: [project, chatterecon, results, pareto, emergent-communication, experiment]
 sources: [decision-doc]
-updated: 2026-06-01
-status: M3 frontier (2-item + 6-item bundle, qwen2.5:7b) — PRICE dominates both; (A) hypothesis refuted (gap widens with complexity); structured offers scale, 7B language negotiation doesn't. Next: stronger model to disambiguate
+updated: 2026-06-02
+status: Plan C RESOLVES the confound — on a strong model (claude-sonnet-4-6) the bundle picture FLIPS: B2★ emergent shorthand Pareto-DOMINATES (welfare 1.000, cheapest out-tok 170). 7B collapse was model weakness, not "language unneeded". H1+H2 confirmed on capable model; "theater" verdict lifts. Next: denser confirm run (B1+A, more seeds)
 ---
 
 # ChatterEcon — M3 results: the full welfare-vs-cost frontier
@@ -104,3 +104,62 @@ Is this **7B weakness** or is **language genuinely unnecessary** here? To disamb
 negotiator makes language competitive, the verdict was a capability artifact; if "theater" survives a
 strong model, the task structure (offers suffice) is the real story → then move to scenarios that
 *require* communication (hidden info that must be explained, plan B). Feeds [[chatterecon|M4]]/[[chatterecon|M5]].
+
+## Plan C — strong-model frontier (2026-06-02): the confound resolves, and the verdict FLIPS
+
+The bundle confound above ("7B weak vs language unneeded") is now **decided**. Re-ran the reduced
+bundle frontier (**PRICE / B0 / B2★, 8 rounds × 2 seeds, λ=0.02**) on a genuinely strong negotiator:
+Anthropic **`claude-sonnet-4-6`** via its OpenAI-compatible endpoint (new `anthropic` backend in
+`llm.py`; GLM paid balance never landed, free tier capped — so we switched providers). Cost ≈ $3.
+
+| arm | welfare ratio | **out-tok (cost)** | total-tok | agreement | say-len |
+|-----|---------------|--------------------|-----------|-----------|---------|
+| PRICE (no language) | 0.962 ± 0.296 | 516 ± 1099 | 1816 | 100% | 0 → 0 |
+| B0 (free language) | 0.985 ± 0.038 | 627 ± 109 | 1667 | 100% | 196 → 211 |
+| **B2★ (emergent shorthand)** | **1.000 ± 0.000** | **170 ± 204** | **1333** | 100% | **35→11, 47→8** |
+
+### B2★ Pareto-dominates — best welfare AND cheapest, on both axes
+
+On the same 6-item bundle where 7B's language arms *collapsed*, the strong model **inverts the whole
+result**: B2★ hits the welfare optimum every round (1.000) **and** is the cheapest arm on output tokens
+(170 vs PRICE 516, B0 627) **and** on total tokens (1333 — the blackboard overhead is now repaid by
+faster resolution). The dominance is **consistent per-seed**, not a wide-CI artifact: B2 out-tok
+186/154 ≪ B0 636/618 and PRICE 602/429; B2 ratio 1.0/1.0 ≥ every other seed. (CIs are wide only
+because n=2; B2's welfare CI is exactly 0.)
+
+### Side-by-side: same task, weak vs strong model
+
+| metric | qwen2.5:7b (2026-06-01) | claude-sonnet-4-6 (2026-06-02) |
+|--------|-------------------------|--------------------------------|
+| PRICE welfare / agree | 0.570 / 90% | 0.962 / 100% |
+| B2★ welfare / agree | 0.256 / 22% | **1.000 / 100%** |
+| language arms vs PRICE | **collapsed** (0.18–0.28) | **beat / match** PRICE |
+| cheapest arm (out-tok) | PRICE (452) | **B2★ (170)** |
+
+### What this settles
+
+- **The confound is resolved in favour of capability, not theater.** The 7B collapse was a *model
+  weakness*, not evidence that language is unnecessary. A capable negotiator runs a coherent 6-item
+  natural-language haggle, reaches the optimum, and — under λ — compresses it into a cheap shorthand.
+- **H1 confirmed** (say-len ~40 → ~10 under λ; notes accumulate 5/3) and **H2 confirmed** (B2★ cheaper
+  at *equal-or-better* welfare). Crucially, here compression is **coupled** to welfare (agree stays
+  100%, welfare 1.0) — the opposite of the 7B run, where compression was decoupled from a collapsing split.
+- **The "theater" verdict lifts for capable models.** On 7B, PRICE dominated and language was theater;
+  on Sonnet, the *emergent shorthand* dominates PRICE. The headline sharpens to:
+  **emergent trade shorthand pays off once the model is strong enough to negotiate — and the cost
+  penalty then buys real, welfare-preserving compression.** This is the project's first clean positive.
+
+> [!warning] Calibration. **n=2 seeds × 8 rounds** → treat as a strong *signal*, not a final number.
+> B1 (λ>0, no memory) and A (designed code) were not run, so the frontier is incomplete (we can't yet
+> place B2★ vs the designed ceiling on this model). Single strong backend. **Confirm** with B1+A and
+> ≥3 seeds before the M5 writeup leans on it. Per [[reproducibility-and-calibration]], the dominance
+> claim rests on per-seed consistency, which holds — but the magnitudes will move.
+
+### Next
+
+- **Confirmation run** — full 5-arm bundle frontier on Sonnet, ≥3 seeds (≈ $25–30) to lock the ordering
+  and place B2★ relative to A (designed) and B1 (penalty-no-memory).
+- Then the story is two-sided and publishable: **on weak models price-only dominates (offers scale,
+  language doesn't); on strong models emergent shorthand dominates (language scales, and λ compresses
+  it cheaply).** Capability is the hinge. Feeds [[chatterecon|M4]] (emergence/transfer) and
+  [[chatterecon|M5]] ("where it works / where it's theater" — now with *both* sides demonstrated).

@@ -32,8 +32,8 @@ from run_m1 import _load_dotenv  # reuse the M1 .env loader
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="ChatterEcon M2 live run")
-    ap.add_argument("--backend", default="glm", choices=["glm", "local"],
-                    help="glm = cloud (needs GLM_API_KEY); local = Ollama on the GPU (no key)")
+    ap.add_argument("--backend", default="glm", choices=["glm", "anthropic", "local"],
+                    help="glm/anthropic = cloud (need API key); local = Ollama on the GPU (no key)")
     ap.add_argument("--arm", default="B2", choices=["PRICE", "B0", "B1", "B2", "A"],
                     help="arm: B0/B1/B2 (M2) or PRICE/A baselines (M3); default B2")
     ap.add_argument("--rounds", type=int, default=3, help="number of repeated rounds")
