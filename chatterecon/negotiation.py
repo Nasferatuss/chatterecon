@@ -79,4 +79,5 @@ def run_negotiation(game: TradeGame, agent_a, agent_b, max_messages: int = 8) ->
         agreed=agreed,
         rounds=len(history),
         says=[t.say for t in history],
+        speakers=[t.speaker for t in history],
     )

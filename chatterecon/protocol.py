@@ -28,6 +28,7 @@ class SharedProtocol:
 
     notes: list[str] = field(default_factory=list)
     max_notes: int = 8  # keep the rendered prompt bounded so token cost can't run away
+    frozen: bool = False  # M4 (H4 transfer): when True, the board is read-only — appends are no-ops
 
     def render(self) -> str:
         """Human/LLM-readable view injected into prompts."""
@@ -39,6 +40,8 @@ class SharedProtocol:
         """Add a *new* note (trimmed); drops oldest beyond ``max_notes``. Returns True if anything
         stuck. Empty/whitespace and exact duplicates of a note already on the board are no-ops
         (False) — a convention is stored once, not re-paid for every round it is reaffirmed."""
+        if self.frozen:  # H4 transfer eval: protocol learned on E is carried onto E′ unchanged
+            return False
         note = (note or "").strip()
         if not note or note in self.notes:
             return False

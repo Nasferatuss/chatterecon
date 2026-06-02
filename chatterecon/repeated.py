@@ -102,11 +102,19 @@ def run_repeated(
     arm: ArmConfig,
     max_messages: int = 8,
     on_round=None,
+    shared: SharedProtocol | None = None,
 ) -> RunResult:
     """Play ``games`` in order with the same pair of agents. Returns per-round + aggregate results.
 
-    ``on_round(RoundResult)`` is an optional callback (e.g. for live pacing / logging)."""
-    shared = SharedProtocol() if arm.shared_memory else None
+    ``on_round(RoundResult)`` is an optional callback (e.g. for live pacing / logging).
+
+    ``shared`` lets the caller inject a pre-existing blackboard (M4/H4 transfer: train a protocol on
+    env E, then pass it — optionally ``frozen`` — to a second run on E′). If omitted, a fresh board
+    is created for shared-memory arms. Ignored for arms without shared memory."""
+    if arm.shared_memory:
+        shared = shared if shared is not None else SharedProtocol()
+    else:
+        shared = None
     lam = arm.lambda_cost or 0.0
     rounds: list[RoundResult] = []
 

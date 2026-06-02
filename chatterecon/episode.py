@@ -32,6 +32,7 @@ class EpisodeResult:
     agreed: bool = True  # M1+: did the agents reach a deal? (scripted M0 agents always "agree")
     rounds: int = 0      # M1+: number of negotiation messages exchanged
     says: list[str] = field(default_factory=list)  # M2: each turn's free-form `say` (for H1 length trend)
+    speakers: list[str] = field(default_factory=list)  # M4: speaker per `say` (for H3 shared-code overlap)
 
     def summary(self) -> str:
         return (
