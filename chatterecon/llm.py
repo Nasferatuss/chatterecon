@@ -179,6 +179,45 @@ class AnthropicClient:
 
 
 @dataclass
+class OpenAICompatClient:
+    """Generic OpenAI-compatible cloud client — any provider that speaks ``/chat/completions``
+    (DeepSeek, Together, Fireworks, OpenAI itself, …). Configured purely from env so a new provider
+    needs no code, just three variables. Used for the Plan C confirm run on **DeepSeek-V3**
+    (``deepseek-chat``) — a strong, cheap, *different-lab* negotiator (cross-model robustness check).
+          OPENAI_API_KEY   (required)
+          OPENAI_BASE_URL  (required — e.g. https://api.deepseek.com)
+          OPENAI_MODEL     (required — e.g. deepseek-chat)"""
+
+    model: str
+    api_key: str
+    base_url: str
+    temperature: float = 0.7
+    timeout: float = 60.0
+    max_retries: int = 3
+    backoff_base: float = 4.0
+
+    @classmethod
+    def from_env(cls, model: str | None = None) -> "OpenAICompatClient":
+        key = os.environ.get("OPENAI_API_KEY")
+        if not key:
+            raise RuntimeError("OPENAI_API_KEY is not set — export it (do not commit it)")
+        base = os.environ.get("OPENAI_BASE_URL")
+        if not base:
+            raise RuntimeError("OPENAI_BASE_URL is not set (e.g. https://api.deepseek.com)")
+        mdl = model or os.environ.get("OPENAI_MODEL")
+        if not mdl:
+            raise RuntimeError("OPENAI_MODEL is not set (e.g. deepseek-chat)")
+        return cls(model=mdl, api_key=key, base_url=base.rstrip("/"))
+
+    def complete(self, system: str, user: str) -> LLMResult:
+        return _chat_complete(
+            base_url=self.base_url, model=self.model, api_key=self.api_key,
+            system=system, user=user, temperature=self.temperature, timeout=self.timeout,
+            max_retries=self.max_retries, backoff_base=self.backoff_base,
+        )
+
+
+@dataclass
 class OllamaClient:
     """Local model via Ollama's OpenAI-compatible endpoint (no key, no rate limit, no $).
 
@@ -217,6 +256,8 @@ def client_from_env(backend: str) -> LLMClient:
         return GLMClient.from_env()
     if b in ("anthropic", "claude"):
         return AnthropicClient.from_env()
+    if b in ("openai", "deepseek", "compat"):
+        return OpenAICompatClient.from_env()
     if b in ("local", "ollama"):
         return OllamaClient.from_env()
-    raise ValueError(f"unknown backend {backend!r} (expected 'glm', 'anthropic', or 'local')")
+    raise ValueError(f"unknown backend {backend!r} (expected 'glm', 'anthropic', 'openai', or 'local')")

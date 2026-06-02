@@ -3,7 +3,7 @@ type: project
 tags: [project, chatterecon, results, pareto, emergent-communication, experiment]
 sources: [decision-doc]
 updated: 2026-06-02
-status: Plan C RESOLVES the confound — on a strong model (claude-sonnet-4-6) the bundle picture FLIPS: B2★ emergent shorthand Pareto-DOMINATES (welfare 1.000, cheapest out-tok 170). 7B collapse was model weakness, not "language unneeded". H1+H2 confirmed on capable model; "theater" verdict lifts. Next: denser confirm run (B1+A, more seeds)
+status: Plan C + confirm run DONE. Strong model flips the bundle verdict and it REPLICATES across two labs (claude-sonnet-4-6 + deepseek-chat): B2★ emergent shorthand Pareto-DOMINATES every axis (welfare 1.000±0, cheapest). Full 5 arms show emergence BEATS hand-designed A, and shared memory is the active ingredient (B1→B2 jump). 7B collapse was model weakness. Two-sided story publishable. Next: M4 (emergence/transfer), M5 (writeup)
 ---
 
 # ChatterEcon — M3 results: the full welfare-vs-cost frontier
@@ -155,11 +155,67 @@ because n=2; B2's welfare CI is exactly 0.)
 > ≥3 seeds before the M5 writeup leans on it. Per [[reproducibility-and-calibration]], the dominance
 > claim rests on per-seed consistency, which holds — but the magnitudes will move.
 
+## Confirmation run — full 5-arm frontier on DeepSeek-V3 (2026-06-02): replicated + mechanism decomposed
+
+The n=2 / 3-arm Sonnet diagnostic is now **confirmed on a second strong model from a different lab**:
+**`deepseek-chat` (DeepSeek-V3)** via the new generic `openai` backend (`OpenAICompatClient` — any
+OpenAI-compatible provider from env). **Full 5 arms × 3 seeds × 20 rounds, λ=0.02, bundle.** Total
+cost **$0.08** (DeepSeek prompt-caching makes the repeated boilerplate near-free).
+
+| arm | welfare ratio | **out-tok (cost)** | total-tok | agreement |
+|-----|---------------|--------------------|-----------|-----------|
+| PRICE (no language) | 0.817 ± 0.163 | 310 ± 16 | 1841 | 93% |
+| B0 (free language) | 0.910 ± 0.074 | 499 ± 140 | 2196 | 98% |
+| B1 (λ, no memory) | 0.842 ± 0.108 | 326 ± 113 | 1574 | 100% |
+| **B2★ (emergent shorthand)** | **1.000 ± 0.000** | **164 ± 29** | **1149** | 100% |
+| A (designed code) | 0.680 ± 0.112 | 365 ± 60 | 2308 | 83% |
+
+### B2★ Pareto-dominates on every axis — and the CI is now tight
+
+B2★ hits the welfare optimum on all 3 seeds (1.000 ± 0.000) **and** is cheapest on output tokens
+(164 vs next-best PRICE 310) **and** on total tokens (1149). Matches the Sonnet diagnostic (1.000 /
+170) — **the flip is not Anthropic-specific.** Two strong models from two labs, same verdict.
+
+### New finding 1 — emergent shorthand BEATS the hand-designed protocol (A), doesn't just match it
+
+The full arm set finally places **A** (the designed-cheap *ceiling*) — and it is the **worst** arm on
+welfare (0.680) with the lowest agreement (83%). The rigid hand-coded protocol can't adapt: agents
+forced into a fixed compact code fail to settle 17% of the time, and it's pricier than B2★ on every
+axis. So Q2 ([[chatterecon]]) resolves emphatically: **emergent shorthand dominates the designed one
+(B2★ 1.000/164 ≫ A 0.680/365).** "Design via an imposed language code" is in fact *counterproductive* —
+worse than just sending structured offers (PRICE 0.817). Adaptivity beats specification.
+
+### New finding 2 — shared memory is what makes the cost penalty pay off (B0→B1→B2 decomposition)
+
+With B1 (penalty, **no** memory) now present, the mechanism decomposes cleanly:
+
+| step | welfare | out-tok | what it shows |
+|------|---------|---------|----------------|
+| B0 (free language) | 0.910 | 499 | verbose, no pressure |
+| B1 (penalty, no memory) | 0.842 | 326 | penalty **compresses** (−35% out) but **welfare dips** — compression without coordination memory costs quality |
+| **B2 (penalty + memory)** | **1.000** | **164** | shared blackboard → stable shorthand (notes 2–4) → compresses **more** (−50% vs B1) **and** lifts welfare to optimal |
+
+> **Shared memory converts the λ penalty from welfare-*harming* (B1) into welfare-*preserving* (B2).**
+> Penalty alone squeezes the words but breaks the deal quality; penalty + a persistent shared protocol
+> lets agents agree a compact code *once* and reuse it, getting both the compression and the optimum.
+> This is the cleanest articulation yet of *why* B2★ is the emergent-communication sweet spot.
+
+### What it settles
+
+- **Replicated** across two strong models (Sonnet, DeepSeek) → the verdict flip is a *capability*
+  property, not a single-model artifact. CIs are now tight (B2 welfare 1.000 ± 0 across 3 seeds).
+- **Emergence > design** (B2★ ≫ A) and **memory is the active ingredient** (B1→B2 jump). Both H1 and H2
+  hold with margin; compression stays *coupled* to welfare on capable models.
+- The two-sided headline is now publishable: **on weak models (7B) price-only dominates and language is
+  theater; on strong models emergent trade shorthand Pareto-dominates everything — including the
+  hand-designed protocol — because a persistent shared code lets the cost penalty buy compression
+  without sacrificing welfare. Capability is the hinge.**
+
 ### Next
 
-- **Confirmation run** — full 5-arm bundle frontier on Sonnet, ≥3 seeds (≈ $25–30) to lock the ordering
-  and place B2★ relative to A (designed) and B1 (penalty-no-memory).
-- Then the story is two-sided and publishable: **on weak models price-only dominates (offers scale,
-  language doesn't); on strong models emergent shorthand dominates (language scales, and λ compresses
-  it cheaply).** Capability is the hinge. Feeds [[chatterecon|M4]] (emergence/transfer) and
-  [[chatterecon|M5]] ("where it works / where it's theater" — now with *both* sides demonstrated).
+- **M4 (emergence/transfer)** — now well-motivated: inspect the B2 blackboards (what shorthand emerged,
+  how stable across seeds), test H3 (shared-code convergence) and H4 (transfer to held-out games).
+- **M5 (writeup)** — the Habr/paper story is complete and two-sided. Optional extra robustness point:
+  a third strong model or an Opus run, but two labs already carry the claim.
+- Possible **plan B** (scenarios that *require* communication — hidden info that must be explained)
+  remains interesting as a *generalization* test, but is no longer needed to rescue the result.

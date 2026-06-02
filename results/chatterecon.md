@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-06-02
-status: M0–M3 done + Plan C resolves the confound. On 7B PRICE dominates (offers scale, language doesn't); on a STRONG model (claude-sonnet-4-6) the bundle flips — B2★ emergent shorthand Pareto-dominates (welfare 1.000, cheapest). Capability is the hinge; "theater" lifts for capable models. Next: dense confirm run. See [[chatterecon-m3-results]]
+status: M0–M3 + Plan C + confirm DONE. On 7B PRICE dominates ("theater"); on STRONG models the bundle flips and REPLICATES across two labs (Sonnet + DeepSeek-V3) — B2★ emergent shorthand Pareto-dominates every axis (welfare 1.000±0, cheapest). Full arms show emergence BEATS hand-designed A; shared memory is the active ingredient. Capability is the hinge. Two-sided story publishable. Next: M4 (emergence/transfer), M5 (writeup). See [[chatterecon-m3-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -74,6 +74,17 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > confirmed**, compression now *coupled* to welfare. The "theater" verdict lifts for capable models →
 > first clean positive. Caveat: n=2 seeds, B1/A not run. See [[chatterecon-m3-results]]. Next: dense
 > confirm run (full 5 arms, ≥3 seeds on Sonnet) before M5.
+
+> [!success] Confirm run — REPLICATED on a 2nd lab, mechanism decomposed — 2026-06-02. Full 5-arm
+> frontier (3 seeds × 20 rounds) on **`deepseek-chat` (DeepSeek-V3)** via a new generic `openai`
+> backend (`OpenAICompatClient`). Cost **$0.08** (prompt caching). **B2★ Pareto-dominates every axis**
+> (welfare **1.000 ± 0**, out-tok **164** cheapest, total 1149, agree 100%) — matches Sonnet (1.000/170)
+> → flip is **not single-model**. Two new results from the full arm set: (1) **emergence BEATS design** —
+> A (hand-coded) is the *worst* arm (welfare 0.680, agree 83%); rigid code can't adapt, B2★ ≫ A.
+> (2) **Memory is the active ingredient** — B1 (penalty, no mem) compresses (out 326) but welfare dips
+> to 0.842; B2 (penalty + shared memory) compresses *more* (164) AND hits optimum (1.000). So shared
+> memory converts the λ penalty from welfare-harming into welfare-preserving. **Two-sided story now
+> publishable.** See [[chatterecon-m3-results]]. Next: M4 (emergence/transfer H3/H4), M5 (writeup).
 
 > [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
 > are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent
