@@ -3,7 +3,7 @@ type: project
 tags: [project, active, chatterecon, emergent-communication, research]
 sources: [decision-doc]
 updated: 2026-06-02
-status: M0–M3 + Plan C + confirm DONE. On 7B PRICE dominates ("theater"); on STRONG models the bundle flips and REPLICATES across two labs (Sonnet + DeepSeek-V3) — B2★ emergent shorthand Pareto-dominates every axis (welfare 1.000±0, cheapest). Full arms show emergence BEATS hand-designed A; shared memory is the active ingredient. Capability is the hinge. Two-sided story publishable. Next: M4 (emergence/transfer), M5 (writeup). See [[chatterecon-m3-results]]
+status: M0–M4 DONE. On 7B PRICE dominates ("theater"); on STRONG models (Sonnet + DeepSeek-V3, two labs) B2★ emergent shorthand Pareto-dominates (welfare 1.000±0, cheapest), BEATS hand-designed A, and shared memory is the active ingredient. M4: the shorthand TRANSFERS to held-out games (frozen protocol → welfare 1.000 at ~half the cost; H4 ✅✅), H3 inconclusive on the vocab metric. Capability is the hinge; story complete & two-sided. Next: M5 (writeup). See [[chatterecon-m3-results]], [[chatterecon-m4-results]]
 ---
 
 # ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
@@ -86,6 +86,20 @@ project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducib
 > memory converts the λ penalty from welfare-harming into welfare-preserving. **Two-sided story now
 > publishable.** See [[chatterecon-m3-results]]. Next: M4 (emergence/transfer H3/H4), M5 (writeup).
 
+> [!success] M4 — emergence + transfer; the shorthand TRANSFERS — 2026-06-02. DeepSeek-V3, bundle,
+> train 12 + eval 8 rounds × 3 seeds. New harness: `emergence.py` (vocab overlap / adoption) +
+> `run_m4.py` (speaker-attributed messages; freezable/injectable SharedProtocol). **H1 ✅** (B2 say-len
+> falls 58→~45 while welfare stays 1.000; B0 verbose). **H4 ✅✅ (headline):** train B2 on E, freeze the
+> blackboard, evaluate on held-out E′ (new quantities) → **B2-frozen welfare 1.000, out-tok 195** vs
+> cold-B2 (re-derives) 0.927/369 and B0 0.885/329. The transferred protocol hits full welfare at ~half
+> the cost of re-deriving it, consistent across 3 seeds → the emergent code is a **reusable protocol,
+> not per-game noise**, and the advantage doesn't decay to B0. **H3 ⚠️ inconclusive on the metric:**
+> trader message-vocab overlap is ≈ chance (within 0.294 ≈ cross 0.272; B0 similar) because the 6
+> item names are universal domain vocab → high chance floor, and the code lives in the *blackboard*
+> (notes converge: "A:W,G,S; B:O,C,S" / "Full swap confirmed", adoption 37%), not in divergent speech.
+> Shared code is evident qualitatively; the vocabulary metric needs a domain-word control (→ lint).
+> See [[chatterecon-m4-results]]. Next: M5 writeup.
+
 > [!success] Cost-model fix + M3 harness — 2026-06-01. Acting on the M2 finding that total tokens
 > are boilerplate-dominated: (1) **λ now taxes `tokens_out` only** (generation — what the agent
 > controls and a shorthand reduces), so `net_payoff` is meaningful again; (2) **`SharedProtocol`
@@ -164,8 +178,12 @@ rate, shared-code adoption (vocab overlap vs random), transfer Δwelfare/Δtoken
   driver `run_m3.py`. Live frontier → [[chatterecon-m3-results]]: predicted cost ordering confirmed
   (PRICE < A < B2★ < B1 ≈ B0 at equal welfare; B2 recovers ~56% of free→designed gap), **but PRICE
   dominates → first honest "theater" verdict** (language doesn't pay on this easy task). 47 tests.
-- **M4** — emergence analysis (length/adoption by round, H3) + held-out transfer (H4).
-- **M5** — writeup / Habr: where it works, where it's theater.
+- **M4** ✅ *(done 2026-06-02, DeepSeek-V3)* — emergence + transfer. H1 ✅, **H4 ✅✅** (frozen protocol
+  transfers to held-out E′: welfare 1.000 at ~half the cost of cold re-derivation), H3 ⚠️ inconclusive
+  on the message-vocab metric (domain vocab universal; code lives in the blackboard). See
+  [[chatterecon-m4-results]].
+- **M5** — writeup / Habr: where it works, where it's theater. Lead with the two-sided M3 result
+  (weak→theater, strong→shorthand dominates, two labs) + M4 transfer; report H3 as a measurement caveat.
 
 ## Scope guards
 
