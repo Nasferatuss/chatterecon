@@ -1,12 +1,12 @@
 ---
 type: project
-tags: [project, active, chatterecon, emergent-communication, research]
+tags: [project, closed, chatterecon, emergent-communication, research]
 sources: [decision-doc]
-updated: 2026-06-02
-status: M0–M4 DONE. On 7B PRICE dominates ("theater"); on STRONG models (Sonnet + DeepSeek-V3, two labs) B2★ emergent shorthand Pareto-dominates (welfare 1.000±0, cheapest), BEATS hand-designed A, and shared memory is the active ingredient. M4: the shorthand TRANSFERS to held-out games (frozen protocol → welfare 1.000 at ~half the cost; H4 ✅✅), H3 inconclusive on the vocab metric. Capability is the hinge; story complete & two-sided. Next: M5 (writeup). See [[chatterecon-m3-results]], [[chatterecon-m4-results]]
+updated: 2026-06-04
+status: CLOSED 2026-06-04 (M0–M4 done; M5 writeup not pursued). On 7B PRICE dominates ("theater"); on STRONG models (Sonnet + DeepSeek-V3, two labs) B2★ emergent shorthand Pareto-dominates (welfare 1.000±0, cheapest), BEATS hand-designed A, and shared memory is the active ingredient. M4: the shorthand TRANSFERS to held-out games (frozen protocol → welfare 1.000 at ~half the cost; H4 ✅✅), H3 inconclusive on the vocab metric. Capability is the hinge; story complete & two-sided. Wound down by owner decision; a spin-off affect-probe lead is shelved (see emotion-affect-finding in auto-memory). See [[chatterecon-m3-results]], [[chatterecon-m4-results]]
 ---
 
-# ChatterEcon — Emergent Trade Shorthand (ACTIVE PROJECT)
+# ChatterEcon — Emergent Trade Shorthand (CLOSED 2026-06-04)
 
 The owner's active research project. **Research-first**, product later. Source: [[decision-doc]]
 (living — re-ingest on change). Methodology inherited from the Growing Neural Cellular Automata
