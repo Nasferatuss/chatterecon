@@ -1,14 +1,10 @@
----
-type: project
-tags: [project, chatterecon, results, emergent-communication, experiment]
-sources: [decision-doc]
-updated: 2026-05-31
-status: M2 multi-seed done (qwen2.5:7b, λ=0.02, seeds 0–4) — H1 ✅, H2 axis-dependent (B2 cheaper on output, not total), penalty-breaks/memory-heals cooperation; cost-model fix + M3 next
----
 
 # ChatterEcon — M2 first sweep results (local 7B)
 
-First real [[chatterecon|M2]] data, run on the local Ollama backend (RTX 4070, no rate limit).
+> **Status:** M2 multi-seed done (qwen2.5:7b, λ=0.02, seeds 0–4) — H1 ✅, H2 axis-dependent (B2 cheaper on output, not total), penalty-breaks/memory-heals cooperation; cost-model fix + M3 next
+
+
+First real [M2](chatterecon.md) data, run on the local Ollama backend (RTX 4070, no rate limit).
 Three arms, **30 rounds each, single seed (0)**, model `qwen2.5:7b-instruct`, λ=0.05 for B1/B2.
 This is **one seed of a weak model** — directional, not statistical. See caveats.
 
@@ -48,7 +44,7 @@ Absolute message length collapses with the penalty: B0 ~65 chars → B1 ~30 → 
 
 The B2 shared blackboard filled with **compact deal templates** the agents wrote and reused:
 `1W-2O`, `3W-1O`, `W-0, O-3; W-1, O-2`. This is the emergent-communication phenomenon the project
-hunts for ([[emergent-communication]]) — agents inventing a private compact code for recurring deals.
+hunts for (emergent-communication) — agents inventing a private compact code for recurring deals.
 
 ## Caveats (don't over-claim)
 
@@ -142,7 +138,7 @@ shared blackboard restores agreement to baseline. This is the most statistically
 Message length fell ~4× (B0→B2) with no welfare drop (ratio flat ~0.63 across arms) → in this regime
 compression is **~free on quality**.
 
-### Honest thesis read (for [[chatterecon|M5]])
+### Honest thesis read (for [M5](chatterecon.md))
 
 Emergent shorthand is real and robust (H1) and makes agents cheaper to *talk* without hurting welfare
 (H2 on output) — but the shared memory that carries the code costs tokens to inject every round, which

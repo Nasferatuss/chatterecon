@@ -1,17 +1,13 @@
----
-type: project
-tags: [project, chatterecon, results, pareto, emergent-communication, experiment]
-sources: [decision-doc]
-updated: 2026-06-02
-status: Plan C + confirm run DONE. Strong model flips the bundle verdict and it REPLICATES across two labs (claude-sonnet-4-6 + deepseek-chat): B2★ emergent shorthand Pareto-DOMINATES every axis (welfare 1.000±0, cheapest). Full 5 arms show emergence BEATS hand-designed A, and shared memory is the active ingredient (B1→B2 jump). 7B collapse was model weakness. Two-sided story publishable. Next: M4 (emergence/transfer), M5 (writeup)
----
 
 # ChatterEcon — M3 results: the full welfare-vs-cost frontier
 
-First full [[pareto-welfare-vs-cost|Pareto frontier]] across all five arms, local backend (RTX 4070,
+> **Status:** Plan C + confirm run DONE. Strong model flips the bundle verdict and it REPLICATES across two labs (claude-sonnet-4-6 + deepseek-chat): B2★ emergent shorthand Pareto-DOMINATES every axis (welfare 1.000±0, cheapest). Full 5 arms show emergence BEATS hand-designed A, and shared memory is the active ingredient (B1→B2 jump). 7B collapse was model weakness. Two-sided story publishable. Next: M4 (emergence/transfer), M5 (writeup)
+
+
+First full Pareto frontier across all five arms, local backend (RTX 4070,
 `qwen2.5:7b`), **5 arms × 3 seeds × 20 rounds**, λ=0.02 for B1/B2. Cost axis = **`tokens_out`** (the
 generation cost λ presses and a shorthand reduces; total is boilerplate-dominated — see
-[[chatterecon-m2-results]]). Mean ± rough 95% CI over seeds.
+[chatterecon-m2-results](chatterecon-m2-results.md)). Mean ± rough 95% CI over seeds.
 
 | arm | welfare ratio | **out-tok (cost)** | total-tok | agreement | message len |
 |-----|---------------|--------------------|-----------|-----------|-------------|
@@ -41,15 +37,15 @@ generation-cost ladder is monotone in the predicted order:
 **PRICE is cheapest on output AND highest-welfare AND highest-agreement (88%).** It strictly dominates
 every other arm. On this simple complementary 2-item game, **just sending numeric offers beats talking.**
 Any language — including the emergent shorthand — is a ~115-output-token *premium* over PRICE with no
-welfare gain. So the answer to "does emergent shorthand dominate free-form NL?" ([[chatterecon|Q2]]) is:
+welfare gain. So the answer to "does emergent shorthand dominate free-form NL?" ([Q2](chatterecon.md)) is:
 it beats free NL, but **the whole language family is dominated by not-talking for a task this easy.**
 This is the project's first scientifically-honest **"where it's theater"** finding (see
-[[reproducibility-and-calibration]]): the task doesn't make communication pay for itself.
+reproducibility-and-calibration): the task doesn't make communication pay for itself.
 
 ## Caveats
 
 - **On total tokens B2 is the most expensive** (2686): the shared blackboard's injected notes add input
-  tokens even after de-duplication → the output↔input cost shift from [[chatterecon-m2-results]] persists.
+  tokens even after de-duplication → the output↔input cost shift from [chatterecon-m2-results](chatterecon-m2-results.md) persists.
 - **7B leaves welfare on the table** (~0.64 for *all* arms; optimal = 1.0). The weak model caps the
   signal and may itself be why language doesn't help — a stronger negotiator might use language better.
 
@@ -59,9 +55,9 @@ M3 delivers both a validation (arms order correctly on cost) and an honest negat
 language is theater vs. price-only). The scientifically interesting next move is **harder scenarios
 where offers alone are insufficient** — hidden/complex structure, more items, asymmetric info that must
 be *explained* not just proposed — to give language a fair chance to beat PRICE. Plus possibly a stronger
-model. Feeds [[chatterecon|M4]] (emergence/transfer analysis) and [[chatterecon|M5]] (the honest writeup).
+model. Feeds [M4](chatterecon.md) (emergence/transfer analysis) and [M5](chatterecon.md) (the honest writeup).
 
-> [!note] (A) testbed built — 2026-06-01. Added a **6-item "bundle" scenario family** (`scenarios.py`):
+> [!NOTE] (A) testbed built — 2026-06-01. Added a **6-item "bundle" scenario family** (`scenarios.py`):
 > two stable item families (A-family wood/grain/stone, B-family ore/cloth/spice), so the optimal deal
 > recurs in *type* every round while quantities vary — a learned shorthand can name the recurring
 > bundle, whereas PRICE must restate a six-item vector each round. A's compact code generalized to any
@@ -103,7 +99,7 @@ Is this **7B weakness** or is **language genuinely unnecessary** here? To disamb
 (reduced) frontier on a stronger model — GLM `glm-4.5-flash` hit welfare 1.000 at M1. If a capable
 negotiator makes language competitive, the verdict was a capability artifact; if "theater" survives a
 strong model, the task structure (offers suffice) is the real story → then move to scenarios that
-*require* communication (hidden info that must be explained, plan B). Feeds [[chatterecon|M4]]/[[chatterecon|M5]].
+*require* communication (hidden info that must be explained, plan B). Feeds [M4](chatterecon.md)/[M5](chatterecon.md).
 
 ## Plan C — strong-model frontier (2026-06-02): the confound resolves, and the verdict FLIPS
 
@@ -149,10 +145,10 @@ because n=2; B2's welfare CI is exactly 0.)
   **emergent trade shorthand pays off once the model is strong enough to negotiate — and the cost
   penalty then buys real, welfare-preserving compression.** This is the project's first clean positive.
 
-> [!warning] Calibration. **n=2 seeds × 8 rounds** → treat as a strong *signal*, not a final number.
+> [!WARNING] Calibration. **n=2 seeds × 8 rounds** → treat as a strong *signal*, not a final number.
 > B1 (λ>0, no memory) and A (designed code) were not run, so the frontier is incomplete (we can't yet
 > place B2★ vs the designed ceiling on this model). Single strong backend. **Confirm** with B1+A and
-> ≥3 seeds before the M5 writeup leans on it. Per [[reproducibility-and-calibration]], the dominance
+> ≥3 seeds before the M5 writeup leans on it. Per reproducibility-and-calibration, the dominance
 > claim rests on per-seed consistency, which holds — but the magnitudes will move.
 
 ## Confirmation run — full 5-arm frontier on DeepSeek-V3 (2026-06-02): replicated + mechanism decomposed
@@ -181,7 +177,7 @@ B2★ hits the welfare optimum on all 3 seeds (1.000 ± 0.000) **and** is cheape
 The full arm set finally places **A** (the designed-cheap *ceiling*) — and it is the **worst** arm on
 welfare (0.680) with the lowest agreement (83%). The rigid hand-coded protocol can't adapt: agents
 forced into a fixed compact code fail to settle 17% of the time, and it's pricier than B2★ on every
-axis. So Q2 ([[chatterecon]]) resolves emphatically: **emergent shorthand dominates the designed one
+axis. So Q2 ([chatterecon](chatterecon.md)) resolves emphatically: **emergent shorthand dominates the designed one
 (B2★ 1.000/164 ≫ A 0.680/365).** "Design via an imposed language code" is in fact *counterproductive* —
 worse than just sending structured offers (PRICE 0.817). Adaptivity beats specification.
 

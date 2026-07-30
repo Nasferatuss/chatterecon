@@ -1,4 +1,4 @@
-# Local model backend on the MSI (RTX 4070) — beginner guide
+# Running the agents on a local model instead of a cloud API
 
 Goal: run ChatterEcon's LLM agents on a model **on your own GPU** instead of the cloud, so you can
 do bulk runs (k-run variance, λ-grids for M2/M3) with **no API key, no rate limits, no cost**.
@@ -8,9 +8,8 @@ web address (`http://localhost:11434`). It speaks the same "OpenAI" protocol our
 already uses, so our code talks to it the same way. Everything below runs **inside WSL2 (Ubuntu)**,
 your Linux box on Windows. The only thing on the Windows side is the GPU driver.
 
-> Your hardware: i7-13700HX / 64 GB RAM / **RTX 4070 Laptop = 8 GB VRAM**. That 8 GB is the real
-> constraint — it comfortably fits a **7–8B model** (our default). Bigger models spill to the CPU
-> and get slow; see the size table at the end.
+> VRAM is the real constraint. 8 GB comfortably fits a **7–8B model** (the default here);
+> bigger models spill to the CPU and get slow. See the size table at the end.
 
 Two kinds of terminal appear below — watch the label:
 - 🪟 **PowerShell** = the blue Windows terminal (search "PowerShell" in Start).
@@ -171,7 +170,7 @@ Rule of thumb: stay at **7–8B**. The agents' prompts are tiny, so you don't ne
 ## How this fits the project
 
 - **Cloud (GLM on the Mac)** — quick interactive/debug runs: `--backend glm` (needs `GLM_API_KEY`).
-- **Local (Ollama on the MSI)** — bulk runs without rate limits: `--backend local`.
+- **Local (Ollama, local)** — bulk runs without rate limits: `--backend local`.
 - Same code, same `.env`, swapped by one flag — both go through the OpenAI-compatible `LLMClient`
   seam in `chatterecon/llm.py`. Sync the two machines with plain `git pull` / `git push`.
 

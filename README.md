@@ -1,68 +1,103 @@
-# ChatterEcon
+# ChatterEcon — emergent trade shorthand under token-cost pressure
 
-> Do LLM agents in a repeated trading game evolve a **cheaper shared shorthand** when language
-> costs tokens? Research project; see `../DECISION_DOC.md` (authoritative) and the wiki pages
-> `[[chatterecon]]`, `[[bargaining-theory]]`, `[[pareto-welfare-vs-cost]]`.
+Two LLM agents play a repeated trading game. Talking costs tokens, and tokens cost money.
+Give them a shared, persistent place to write notes and a penalty proportional to what they
+say — **do they invent a cheaper private code, without losing coordination quality?**
 
-## Status: **M0 ✅ done · M1 code ready (needs a GLM key for a live run)**
+No weight training. The shorthand, if it appears, has to emerge in context.
 
-- **M0** — deterministic non-LLM harness (below). Gate: 23 tests.
-- **M1** — first LLM agents (B0 sanity arm): two GLM-backed traders negotiate over a metered
-  language channel and settle **by agreement** (`negotiation.py`, `agents.LLMNegotiatingAgent`,
-  `llm.py`). No token penalty / no shared memory yet (that's M2). The token/$ cost axis is now
-  live. Gate: 5 tests, run **offline** with a mock LLM. Live run via `run_m1.py` once `GLM_API_KEY`
-  is set.
+## Headline result
 
-### M0 — non-LLM harness
+**Model capability is the hinge, and the answer flips across it.**
 
-M0 contains **no LLMs**. It is the deterministic skeleton whose only job is to make the scoring
-trustworthy *before* any model is wired in:
+On a 7B model the whole thing is theater: the arm that simply *prices* communication wins, and
+the "emergent protocol" is decoration. On frontier models the picture inverts — the emergent
+shorthand **Pareto-dominates every other arm**, reaching optimal welfare (1.000 ± 0) at the
+lowest cost, and it **beats a hand-designed compact protocol** written for the same task. The
+active ingredient is the shared memory, not the penalty.
 
-- `chatterecon/env.py` — 2-agent trading game: integer items, private **linear** utilities, a pool.
-- `chatterecon/oracle.py` — deterministic welfare oracle. **Objective: utilitarian sum** ("biggest
-  pie", fixed 2026-05-30 — *not* Nash bargaining). Exact closed form for linear utilities.
-- `chatterecon/settlement.py` — the strict, typed **settlement channel** parser (welfare is read
-  only from here, never an LLM judge).
-- `chatterecon/metrics.py` — realized vs optimal welfare, the `realized/optimal` **ratio**, no-trade
-  baseline, Pareto-improvement check.
-- `chatterecon/agents.py` — scripted stubs (`OracleAgent`, `NoTradeAgent`) to bracket the metric.
-- `chatterecon/arms.py` — the five experiment arms (PRICE/B0/B1/B2/A) as **config only** (M1+).
-- `chatterecon/episode.py` — `agent -> settlement -> metrics`. Token/cost axis is 0 at M0.
+It also **transfers**: freeze the protocol the agents evolved, drop it into games they have never
+seen, and they reach optimal welfare at roughly half the cost of deriving a code from scratch.
+That makes it a reusable artifact rather than per-game noise.
 
-### M0 gate (DECISION_DOC §14)
+Both findings replicated across **two independent model families** (Claude Sonnet and DeepSeek-V3,
+2026-06-02).
 
-> The oracle optimum and welfare are computed correctly on ≥3 manual cases, and the settlement
-> channel parses deterministically.
+## Results by milestone
 
-That gate **is** the test suite (`tests/test_m0.py`).
+| Milestone | Question | Outcome |
+| --- | --- | --- |
+| **M0** | Is the scoring trustworthy before any model is wired in? | Deterministic non-LLM harness: exact welfare oracle, strict settlement parser, bracketing agents |
+| **M1** | Can two LLM traders settle by agreement over a metered channel? | Yes — first live run hit the optimum (ratio 1.000) |
+| **M2** | Does message length fall under a token penalty? (H1) | **H1 ✅.** H2 is axis-dependent: the shorthand arm is cheaper on output, not uniformly. λ-grid, 5 seeds, confidence intervals |
+| **M3** | Where does each arm sit on the welfare-vs-cost Pareto frontier? | **Capability is the hinge.** 7B → PRICE dominates. Frontier models → emergent shorthand Pareto-dominates and beats the hand-designed protocol; shared memory is the active ingredient |
+| **M4** | Does the evolved shorthand survive on held-out games? (H4) | **H4 ✅✅** — frozen protocol reaches welfare 1.000 at ~half the cost of cold re-derivation. H3 inconclusive on the message-vocabulary metric: domain vocabulary stays universal, the compression lives in the blackboard |
 
-## Run
+Full write-ups with numbers, seeds and intervals: [`results/`](results/).
+
+## Method
+
+The discipline is inherited from an earlier project on Growing Neural Cellular Automata:
+**Decision Doc → pre-experiment gate → gotchas catalog → reproducible manifest.**
+
+- [`DECISION_DOC.md`](DECISION_DOC.md) is the **pre-registration**, written before the first run:
+  falsifiable hypotheses H1–H4, the metric, the arms, the scope, and an explicit list of ways the
+  experiment could fool us.
+- Each milestone has a **gate** — a stated condition that must hold before spending money on the
+  next one. The gates are the test suite, not a promise.
+- Welfare is read only from a strict typed settlement channel. **Never from an LLM judge.**
+
+**Arms:** `PRICE` (penalty only) · `B0` (no penalty, no memory) · `B1` (penalty, no memory) ·
+`B2★` (penalty + shared protocol memory — the emergence arm) · `A` (hand-designed compact protocol).
+
+### One terminological trap, stated up front
+
+MCP is an **agent↔tool** protocol. This project is about **agent↔agent** communication, so the
+comparison is against free-form natural language, structured messages and a hand-designed compact
+protocol — not against MCP. The claim is "agents under cost pressure evolve communication cheaper
+than natural language at equal success", not "we invented something cheaper than MCP."
+
+## Reproduce
+
+The whole test suite runs **offline against a mock LLM** — no API key, no cost, no network:
 
 ```bash
-uv run --extra dev pytest -q   # M0 + M1 gate (28 tests, fully offline)
-uv run python run_m0.py        # M0 smoke demo (no LLM)
-
-# M1 live run (needs a key — never commit it):
-export GLM_API_KEY=...         # optional: GLM_BASE_URL, GLM_AGENT_MODEL (default glm-4-flash)
-uv run python run_m1.py
+uv sync --extra dev
+uv run pytest -q          # 59 tests, ~0.2 s
+uv run python run_m0.py   # deterministic smoke run, no LLM
 ```
 
-Agent backend: **GLM (Zhipu), cheap tier** for the traders (owner decision 2026-05-30). Any
-OpenAI-compatible endpoint works via `GLM_BASE_URL`. The top-tier model is reserved for offline
-emergence *analysis* (M4), not the agents. See `.env.example`.
+Live runs need an OpenAI-compatible endpoint. Copy `.env.example` to `.env` and fill in a key —
+the example file is the only thing committed, and it ships empty on purpose.
 
-## Deliberate M0 choices (pluggable; DECISION_DOC leaves these open — §16)
+```bash
+uv run python run_m2.py --arm B2 --rounds 20
+uv run python run_m3.py
+uv run python run_m4.py
+```
 
-- Linear per-unit utilities (makes the oracle exact). Pluggable later.
-- Settlement = a full final allocation in JSON (not a transfer list), for unambiguous conservation.
-- λ token-penalty values in `arms.py` are **placeholders** pending calibration (M1–M2).
+For bulk runs without an API bill, [`docs/LOCAL_BACKEND.md`](docs/LOCAL_BACKEND.md) walks through
+pointing the same client at a local model served by Ollama.
 
-## Next milestones
+## Layout
 
-- **M2:** repeated rounds + shared protocol memory + token penalty λ (arm B2★). λ sweep; this is
-  where emergent shorthand should appear. Tests H1 (length falls) and H2 (B2 dominates).
-- **M3:** baselines A and PRICE → the full (welfare, cost) Pareto plot across all arms,
-  ≥k=10 stochastic runs with CIs.
+| Path | What |
+| --- | --- |
+| `DECISION_DOC.md` | Pre-registration: hypotheses, metric, arms, gates, gotchas |
+| `chatterecon/` | The engine: trading environment, welfare oracle, settlement parser, negotiation loop, shared protocol blackboard, metrics |
+| `run_m0.py` … `run_m4.py` | Milestone drivers |
+| `run_emotion_probe*.py` | A spin-off lead on affect in negotiation — explored, then shelved |
+| `tests/` | 59 tests, fully offline |
+| `results/` | Findings per milestone, with numbers |
 
-Experiments are intended to run on the owner's local box (i7-13700HX / 64 GB / RTX 4070). For the
-in-context (Claude API) path the GPU is idle; it only matters if a local-model arm is added.
+## Status
+
+**Closed 2026-06-04.** M0–M4 complete; the story is finished and two-sided, so the project was
+wound down deliberately rather than left to rot. The affect-probe spin-off is shelved, not
+abandoned.
+
+Requires Python 3.12+. The engine itself has no runtime dependencies.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

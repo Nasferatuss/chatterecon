@@ -1,18 +1,14 @@
----
-type: project
-tags: [project, chatterecon, results, emergent-communication, transfer, experiment]
-sources: [decision-doc]
-updated: 2026-06-02
-status: M4 done (DeepSeek-V3, 12+8 rounds × 3 seeds, bundle). H1 ✅ (B2 compresses, stays optimal). H4 ✅✅ — emergent shorthand TRANSFERS to held-out games (frozen protocol: welfare 1.000, ~half the cost of cold re-derivation; advantage not decayed to B0). H3 ⚠️ inconclusive on the message-vocabulary metric (domain vocab is universal → swamps the signal); shared code is evident in the blackboard but needs a better metric.
----
 
 # ChatterEcon — M4 results: emergence + transfer (H3, H4)
 
-Follow-up to the M3 finding that on a capable model B2★ Pareto-dominates ([[chatterecon-m3-results]]).
+> **Status:** M4 done (DeepSeek-V3, 12+8 rounds × 3 seeds, bundle). H1 ✅ (B2 compresses, stays optimal). H4 ✅✅ — emergent shorthand TRANSFERS to held-out games (frozen protocol: welfare 1.000, ~half the cost of cold re-derivation; advantage not decayed to B0). H3 ⚠️ inconclusive on the message-vocabulary metric (domain vocab is universal → swamps the signal); shared code is evident in the blackboard but needs a better metric.
+
+
+Follow-up to the M3 finding that on a capable model B2★ Pareto-dominates ([chatterecon-m3-results](chatterecon-m3-results.md)).
 M4 probes the *nature* of the emergent code: is it **shared** (H3) and does it **transfer** (H4)?
 Backend **`deepseek-chat` (DeepSeek-V3)**, bundle family, **train 12 + eval 8 rounds × 3 seeds**,
 λ=0.02. Harness: `emergence.py` + `run_m4.py` (speaker-attributed messages; freezable/injectable
-[[chatterecon|SharedProtocol]]). Welfare scored from the typed settlement only, as always.
+[SharedProtocol](chatterecon.md)). Welfare scored from the typed settlement only, as always.
 
 ## Phase 1 — emergence: H1 ✅, H3 ⚠️
 
@@ -38,7 +34,7 @@ Within-pair is only marginally above chance, and B0 is no lower than B2 — so b
 **not** supported (its falsification criterion, "overlap ≈ chance", is roughly met). Blackboard
 adoption (note-tokens reused by *both* traders) is 37%.
 
-> [!warning] Why the metric fails — and why the code is nonetheless shared. The bundle domain has a
+> [!WARNING] Why the metric fails — and why the code is nonetheless shared. The bundle domain has a
 > small, **universal vocabulary** (the six item names wood/grain/stone/ore/cloth/spice + "split",
 > "swap"): *every* trader uses it regardless of pairing, so the cross-pair "chance" floor is already
 > high (~0.27) and swamps any pairing-specific signal. Meanwhile the actual convention crystallizes in
@@ -49,7 +45,7 @@ adoption (note-tokens reused by *both* traders) is 37%.
 > identical in spirit across seeds. **Verdict: H3's spirit holds (the notebook shows a shared
 > convention), but its message-vocabulary operationalization is uninformative here.** Methodology debt
 > (→ lint): measure overlap on *non-domain* tokens, or whether both agents reference the established
-> code. See [[reproducibility-and-calibration]].
+> code. See reproducibility-and-calibration.
 
 ## Phase 2 — transfer (H4): ✅✅ the shorthand transfers
 
