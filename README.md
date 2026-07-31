@@ -1,5 +1,8 @@
 # ChatterEcon — emergent trade shorthand under token-cost pressure
 
+[![CI](https://github.com/Nasferatuss/chatterecon/actions/workflows/ci.yml/badge.svg)](https://github.com/Nasferatuss/chatterecon/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Two LLM agents play a repeated trading game. Talking costs tokens, and tokens cost money.
 Give them a shared, persistent place to write notes and a penalty proportional to what they
 say — **do they invent a cheaper private code, without losing coordination quality?**
@@ -19,6 +22,8 @@ active ingredient is the shared memory, not the penalty.
 It also **transfers**: freeze the protocol the agents evolved, drop it into games they have never
 seen, and they reach optimal welfare at roughly half the cost of deriving a code from scratch.
 That makes it a reusable artifact rather than per-game noise.
+
+![Pareto frontier on DeepSeek-V3 — the emergent shorthand reaches optimal deal quality at the lowest token cost, while the hand-designed code underperforms](docs/pareto-frontier.gif)
 
 Both findings replicated across **two independent model families** (Claude Sonnet and DeepSeek-V3,
 2026-06-02).
@@ -86,7 +91,8 @@ pointing the same client at a local model served by Ollama.
 | `DECISION_DOC.md` | Pre-registration: hypotheses, metric, arms, gates, gotchas |
 | `chatterecon/` | The engine: trading environment, welfare oracle, settlement parser, negotiation loop, shared protocol blackboard, metrics |
 | `run_m0.py` … `run_m4.py` | Milestone drivers |
-| `run_emotion_probe*.py` | A spin-off lead on affect in negotiation — explored, then shelved |
+| `run_emotion_probe_accuracy.py` | Spin-off lead: does induced affect move accuracy on verifiable puzzles? (it does not) |
+| `run_emotion_probe_subjective.py` | The follow-up on subjective judgement, where the literature's effects live — explored, then shelved |
 | `tests/` | 59 tests, fully offline |
 | `results/` | Findings per milestone, with numbers |
 

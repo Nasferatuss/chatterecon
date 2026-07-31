@@ -64,7 +64,7 @@ class BaselineAgent:
         self.llm = llm
         self.arm = arm
 
-    def for_round(self, game: TradeGame, shared: SharedProtocol | None) -> "_BaselineResponder":
+    def for_round(self, game: TradeGame, shared: SharedProtocol | None) -> _BaselineResponder:
         return _BaselineResponder(self.name, self.llm, self.arm, game)  # shared memory N/A
 
 

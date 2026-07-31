@@ -9,7 +9,7 @@ by agent name so the oracle is a pure function. This is exact — no LP solver n
 """
 from __future__ import annotations
 
-from .env import Allocation, ItemCounts, TradeGame, total_welfare
+from .env import Allocation, TradeGame, total_welfare
 
 
 def optimal_allocation(game: TradeGame) -> Allocation:

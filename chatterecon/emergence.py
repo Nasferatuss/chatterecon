@@ -24,11 +24,14 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-_/][a-z0-9]+)*")
 
 # Function words carry no protocol content; dropping them keeps the overlap signal about the code,
 # not shared English glue. Deliberately small — over-filtering would hide a genuinely shared code.
-_STOPWORDS = frozenset(
-    "the a an and or to of for i you we it is be are will can do my your our this that these those "
-    "in on at as so if no yes ok okay with me us them they he she him her then than but not have has "
-    "want need take give get deal trade offer accept propose round let s re ll".split()
-)
+_STOPWORDS = frozenset([
+    "the", "a", "an", "and", "or", "to", "of", "for", "i", "you", "we", "it", "is", "be",
+    "are", "will", "can", "do", "my", "your", "our", "this", "that", "these", "those", "in",
+    "on", "at", "as", "so", "if", "no", "yes", "ok", "okay", "with", "me", "us", "them",
+    "they", "he", "she", "him", "her", "then", "than", "but", "not", "have", "has", "want",
+    "need", "take", "give", "get", "deal", "trade", "offer", "accept", "propose", "round",
+    "let", "s", "re", "ll"
+])
 
 
 def tokenize(text: str) -> list[str]:
@@ -58,12 +61,12 @@ class SpeakerCorpus:
     by_speaker: dict[str, list[str]]
 
     @classmethod
-    def from_run(cls, run) -> "SpeakerCorpus":
+    def from_run(cls, run) -> SpeakerCorpus:
         """Collect per-speaker `say` strings across every round of a RunResult."""
         acc: dict[str, list[str]] = {}
         for rr in run.rounds:
             ep = rr.episode
-            for spk, say in zip(ep.speakers, ep.says):
+            for spk, say in zip(ep.speakers, ep.says, strict=True):
                 acc.setdefault(spk, []).append(say)
         return cls(acc)
 
@@ -83,7 +86,6 @@ def code_adoption_rate(notes: list[str], corpus: SpeakerCorpus) -> float:
     if not note_tokens:
         return 0.0
     vs = corpus.vocabs()
-    used_by_all = set.intersection(*[note_tokens & v for v in vs.values()]) if vs else set()
     # tokens from the notebook that appear in every speaker's vocabulary
     in_every = {t for t in note_tokens if all(t in v for v in vs.values())} if vs else set()
     return len(in_every) / len(note_tokens)

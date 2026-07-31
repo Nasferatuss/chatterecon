@@ -20,8 +20,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(__file__))
-from chatterecon.llm import client_from_env  # noqa: E402
-from run_m1 import _load_dotenv  # noqa: E402
+from chatterecon.llm import client_from_env
+from run_m1 import _load_dotenv
 
 # --- verifiable task set: (question, integer answer) ---
 # Mix of cognitive-reflection-test (CRT) traps — each has a tempting but WRONG intuitive answer, so

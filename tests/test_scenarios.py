@@ -39,7 +39,8 @@ def test_bundle_structure_is_stable_across_rounds():
 
 
 def test_generate_games_family_dispatch_and_determinism():
-    assert [g.items for g in generate_games(3, seed=0, family="complementary")][0] == ("wood", "ore")
+    first = next(g.items for g in generate_games(3, seed=0, family="complementary"))
+    assert first == ("wood", "ore")
     assert [g.endowments for g in generate_games(4, seed=5, family="bundle")] == \
            [g.endowments for g in generate_games(4, seed=5, family="bundle")]
     with pytest.raises(ValueError):

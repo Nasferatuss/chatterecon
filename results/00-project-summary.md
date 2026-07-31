@@ -1,11 +1,10 @@
-
 # ChatterEcon — Emergent Trade Shorthand (CLOSED 2026-06-04)
 
 > **Status:** CLOSED 2026-06-04 (M0–M4 done; M5 writeup not pursued). On 7B PRICE dominates ("theater"); on STRONG models (Sonnet + DeepSeek-V3, two labs) B2★ emergent shorthand Pareto-dominates (welfare 1.000±0, cheapest), BEATS hand-designed A, and shared memory is the active ingredient. M4: the shorthand TRANSFERS to held-out games (frozen protocol → welfare 1.000 at ~half the cost; H4 ✅✅), H3 inconclusive on the vocab metric. Capability is the hinge; story complete & two-sided. Wound down deliberately; a spin-off affect-probe lead is shelved. See [chatterecon-m3-results](chatterecon-m3-results.md), [chatterecon-m4-results](chatterecon-m4-results.md)
 
 
-Research project, now closed. **Research-first**, product later. Source: [decision-doc](../DECISION_DOC.md)
-(living — re-ingest on change). Methodology inherited from the Growing Neural Cellular Automata
+Research project, now closed. **Research-first**, product later.
+Pre-registration: [DECISION_DOC.md](../DECISION_DOC.md). Methodology inherited from the Growing Neural Cellular Automata
 project: Decision Doc → Pre-Experiment Gate → gotchas catalog → reproducible manifest.
 
 ## Implementation status

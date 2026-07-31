@@ -21,12 +21,11 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import os
-import statistics as st
 import sys
 import time
 
 from chatterecon.arms import ARMS
-from chatterecon.emergence import SpeakerCorpus, shared_code_report
+from chatterecon.emergence import shared_code_report
 from chatterecon.factory import make_pair
 from chatterecon.llm import client_from_env
 from chatterecon.protocol import SharedProtocol
@@ -61,7 +60,7 @@ def main() -> int:
             print(f"{var} not set — add it to chatterecon/.env")
             return 1
 
-    sleep_s = args.sleep if args.sleep is not None else (0.0 if args.backend == "local" else 0.0)
+    sleep_s = args.sleep if args.sleep is not None else 0.0
     on_round = (lambda rr: time.sleep(sleep_s)) if sleep_s > 0 else None
     llm = client_from_env(args.backend)
     B0, B2 = _with_lambda(ARMS["B0"], args.lambda_cost), _with_lambda(ARMS["B2"], args.lambda_cost)
@@ -134,8 +133,8 @@ def main() -> int:
         w = _mean([x[0] for x in rows[k]])
         o = _mean([x[1] for x in rows[k]])
         print(f"  {k:<12} {w:7.3f}   {o:7.0f}")
-    fw, fo = _mean([x[0] for x in rows["B2-frozen"]]), _mean([x[1] for x in rows["B2-frozen"]])
-    cw, co = _mean([x[0] for x in rows["B2-cold"]]), _mean([x[1] for x in rows["B2-cold"]])
+    fo = _mean([x[1] for x in rows["B2-frozen"]])
+    co = _mean([x[1] for x in rows["B2-cold"]])
     print(f"\n  H4 holds if B2-frozen keeps welfare (≥ cold/B0) AND is cheaper from the first E′ round "
           f"(out {fo:.0f} vs cold {co:.0f}).")
     return 0

@@ -111,10 +111,7 @@ def run_repeated(
     ``shared`` lets the caller inject a pre-existing blackboard (M4/H4 transfer: train a protocol on
     env E, then pass it — optionally ``frozen`` — to a second run on E′). If omitted, a fresh board
     is created for shared-memory arms. Ignored for arms without shared memory."""
-    if arm.shared_memory:
-        shared = shared if shared is not None else SharedProtocol()
-    else:
-        shared = None
+    shared = (SharedProtocol() if shared is None else shared) if arm.shared_memory else None
     lam = arm.lambda_cost or 0.0
     rounds: list[RoundResult] = []
 

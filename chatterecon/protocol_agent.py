@@ -45,7 +45,7 @@ class ProtocolAgent:
         self.llm = llm
         self.arm = arm
 
-    def for_round(self, game: TradeGame, shared: SharedProtocol | None) -> "_BoundResponder":
+    def for_round(self, game: TradeGame, shared: SharedProtocol | None) -> _BoundResponder:
         return _BoundResponder(self.name, self.llm, self.arm, game, shared)
 
 

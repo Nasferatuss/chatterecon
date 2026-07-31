@@ -87,7 +87,10 @@ def main() -> int:
             totals.append(run.mean_tokens)
             agrees.append(run.agreement_rate)
             print(f"  {name:5s} seed {seed}: {run.summary()}")
-        rm, rc = _ci(ratios); om, oc = _ci(outs); tm, _ = _ci(totals); am, _ = _ci(agrees)
+        rm, rc = _ci(ratios)
+        om, oc = _ci(outs)
+        tm, _ = _ci(totals)
+        am, _ = _ci(agrees)
         rows.append((name, rm, rc, om, oc, tm, am))
 
     print("\n=== M3 frontier (mean ± 95% CI over seeds) ===")

@@ -14,7 +14,6 @@ from chatterecon.metrics import is_pareto_improving, no_trade_welfare, welfare_r
 from chatterecon.oracle import optimal_allocation, optimal_welfare
 from chatterecon.settlement import SettlementError, parse_settlement, render_settlement
 
-
 # ---- three hand-checked games -------------------------------------------------------------
 
 def game_complementary() -> TradeGame:

@@ -8,7 +8,7 @@ Follow-up to the M3 finding that on a capable model B2★ Pareto-dominates ([cha
 M4 probes the *nature* of the emergent code: is it **shared** (H3) and does it **transfer** (H4)?
 Backend **`deepseek-chat` (DeepSeek-V3)**, bundle family, **train 12 + eval 8 rounds × 3 seeds**,
 λ=0.02. Harness: `emergence.py` + `run_m4.py` (speaker-attributed messages; freezable/injectable
-[SharedProtocol](chatterecon.md)). Welfare scored from the typed settlement only, as always.
+[SharedProtocol](00-project-summary.md)). Welfare scored from the typed settlement only, as always.
 
 ## Phase 1 — emergence: H1 ✅, H3 ⚠️
 

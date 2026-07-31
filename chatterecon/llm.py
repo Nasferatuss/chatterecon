@@ -93,7 +93,7 @@ def _chat_complete(*, base_url: str, model: str, api_key: str, system: str, user
     last_err: Exception | None = None
     for attempt in range(max_retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             usage = data.get("usage", {}) or {}
             return LLMResult(
@@ -123,7 +123,7 @@ class GLMClient:
     backoff_base: float = 4.0   # seconds: 4, 8, 16, ...
 
     @classmethod
-    def from_env(cls, model: str | None = None) -> "GLMClient":
+    def from_env(cls, model: str | None = None) -> GLMClient:
         key = os.environ.get("GLM_API_KEY")
         if not key:
             raise RuntimeError("GLM_API_KEY is not set — export it (do not commit it)")
@@ -160,7 +160,7 @@ class AnthropicClient:
     backoff_base: float = 4.0
 
     @classmethod
-    def from_env(cls, model: str | None = None) -> "AnthropicClient":
+    def from_env(cls, model: str | None = None) -> AnthropicClient:
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("ANTHROPIC_API_KEY is not set — export it (do not commit it)")
@@ -197,7 +197,7 @@ class OpenAICompatClient:
     backoff_base: float = 4.0
 
     @classmethod
-    def from_env(cls, model: str | None = None) -> "OpenAICompatClient":
+    def from_env(cls, model: str | None = None) -> OpenAICompatClient:
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise RuntimeError("OPENAI_API_KEY is not set — export it (do not commit it)")
@@ -233,7 +233,7 @@ class OllamaClient:
     backoff_base: float = 2.0
 
     @classmethod
-    def from_env(cls, model: str | None = None) -> "OllamaClient":
+    def from_env(cls, model: str | None = None) -> OllamaClient:
         return cls(
             model=model or os.environ.get("LOCAL_MODEL", "qwen2.5:7b-instruct"),
             base_url=os.environ.get("LOCAL_BASE_URL", "http://localhost:11434/v1"),

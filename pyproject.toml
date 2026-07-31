@@ -1,12 +1,12 @@
 [project]
 name = "chatterecon"
 version = "0.0.1"
-description = "ChatterEcon — emergent trade shorthand under token-cost pressure. M0 non-LLM harness."
+description = "ChatterEcon — do LLM agents evolve a cheaper shared shorthand when talking costs tokens?"
 requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.15"]
 
 [build-system]
 requires = ["hatchling"]
@@ -14,3 +14,19 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["chatterecon"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# The prose in this repository is experimental notation: λ, ×, ′, ★, ✅ carry
+# meaning in hypothesis names, arm labels and result tables. The ambiguous-unicode
+# rules would ask us to spell them out and lose that.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# The probe's task bank is verbatim natural-language puzzles; reflowing them
+# would make the prompts harder to read than the long lines are.
+"run_emotion_probe_accuracy.py" = ["E501"]

@@ -37,7 +37,7 @@ generation-cost ladder is monotone in the predicted order:
 **PRICE is cheapest on output AND highest-welfare AND highest-agreement (88%).** It strictly dominates
 every other arm. On this simple complementary 2-item game, **just sending numeric offers beats talking.**
 Any language — including the emergent shorthand — is a ~115-output-token *premium* over PRICE with no
-welfare gain. So the answer to "does emergent shorthand dominate free-form NL?" ([Q2](chatterecon.md)) is:
+welfare gain. So the answer to "does emergent shorthand dominate free-form NL?" ([Q2](00-project-summary.md)) is:
 it beats free NL, but **the whole language family is dominated by not-talking for a task this easy.**
 This is the project's first scientifically-honest **"where it's theater"** finding (see
 reproducibility-and-calibration): the task doesn't make communication pay for itself.
@@ -55,7 +55,7 @@ M3 delivers both a validation (arms order correctly on cost) and an honest negat
 language is theater vs. price-only). The scientifically interesting next move is **harder scenarios
 where offers alone are insufficient** — hidden/complex structure, more items, asymmetric info that must
 be *explained* not just proposed — to give language a fair chance to beat PRICE. Plus possibly a stronger
-model. Feeds [M4](chatterecon.md) (emergence/transfer analysis) and [M5](chatterecon.md) (the honest writeup).
+model. Feeds [M4](00-project-summary.md) (emergence/transfer analysis) and [M5](00-project-summary.md) (the honest writeup).
 
 > [!NOTE] (A) testbed built — 2026-06-01. Added a **6-item "bundle" scenario family** (`scenarios.py`):
 > two stable item families (A-family wood/grain/stone, B-family ore/cloth/spice), so the optimal deal
@@ -99,7 +99,7 @@ Is this **7B weakness** or is **language genuinely unnecessary** here? To disamb
 (reduced) frontier on a stronger model — GLM `glm-4.5-flash` hit welfare 1.000 at M1. If a capable
 negotiator makes language competitive, the verdict was a capability artifact; if "theater" survives a
 strong model, the task structure (offers suffice) is the real story → then move to scenarios that
-*require* communication (hidden info that must be explained, plan B). Feeds [M4](chatterecon.md)/[M5](chatterecon.md).
+*require* communication (hidden info that must be explained, plan B). Feeds [M4](00-project-summary.md)/[M5](00-project-summary.md).
 
 ## Plan C — strong-model frontier (2026-06-02): the confound resolves, and the verdict FLIPS
 
@@ -177,7 +177,7 @@ B2★ hits the welfare optimum on all 3 seeds (1.000 ± 0.000) **and** is cheape
 The full arm set finally places **A** (the designed-cheap *ceiling*) — and it is the **worst** arm on
 welfare (0.680) with the lowest agreement (83%). The rigid hand-coded protocol can't adapt: agents
 forced into a fixed compact code fail to settle 17% of the time, and it's pricier than B2★ on every
-axis. So Q2 ([chatterecon](chatterecon.md)) resolves emphatically: **emergent shorthand dominates the designed one
+axis. So Q2 ([chatterecon](00-project-summary.md)) resolves emphatically: **emergent shorthand dominates the designed one
 (B2★ 1.000/164 ≫ A 0.680/365).** "Design via an imposed language code" is in fact *counterproductive* —
 worse than just sending structured offers (PRICE 0.817). Adaptivity beats specification.
 
